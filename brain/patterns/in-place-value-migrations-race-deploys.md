@@ -69,3 +69,6 @@ fetched row into a strictly validated model, so once GET returned the field,
 every PUT would have failed 422 until the merge dropped it. Before calling a
 migration PR "schema-only", grep for read paths that return or re-save whole
 rows, and say in the PR body which responses change.
+Third hit (2026-11-20, a new NOT NULL column on the users entity): the background reviewer flagged that
+every users query, login included, fails until the env is migrated. This time the handover led with the
+order (migrate → grant → push), so the entry is working; keep it as the first line.

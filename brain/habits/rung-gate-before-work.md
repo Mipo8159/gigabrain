@@ -60,6 +60,12 @@ reply, **before any tool call**, is:
    `working-style-interview-then-autonomous-loop`). The gate *is* that one interview,
    not an extra round.
 
+**When the ask is already met by the code, say that first (2026-11-20).** Giga asked
+for type filtering on an endpoint that already took `?courseType=`. Claude ran the full
+gate with a 3-question batch; Giga rejected the dialog and moved to another task.
+Better: one line ("it already filters: `?courseType=CHANNEL`"), then at most one
+question about what's actually missing.
+
 Skip the gate, and just say `rung N ✓` in one line, when the prompt already meets
 the next rung. Skip it entirely for questions, quick follow-ups inside a running task,
 or when Giga writes `skip gate`.

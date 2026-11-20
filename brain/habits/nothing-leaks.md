@@ -23,6 +23,11 @@ boundary, stop and ask. This rule beats speed, convenience and any other rule.
 **Also:** DB queries return counts and shapes before rows; dumps, screenshots and
 HAR files stay local; no secret on a command line (it lands in shell history and the
 transcript), use env files or the password manager ([[dev-secrets-live-in-the-password-manager]]).
+**Error output is row output too (2026-11-20):** testing a CHECK constraint by
+UPDATE-ing a real user row made Postgres echo the whole row (`DETAIL: Failing row
+contains (…)`), so an email, phone and password hash landed in the transcript. Probe
+constraints on a synthetic row inside a rolled-back transaction, or run psql with
+`-v VERBOSITY=terse` so violations print the constraint name only.
 
 **Observability queries (New Relic etc.) in personal mode: run, don't block (Giga, 2026-11-02).**
 No guard covers them, and checking one should not cost a round-trip. Sort each NRQL
