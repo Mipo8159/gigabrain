@@ -26,6 +26,10 @@ shared version", "is this in use? if not, remove").
 - Code counts as a consumer of a file only when it is code or build config. Docs don't
   count: the first version counted a README mention as use and missed both unused files.
 - A deferred ticket rule needs a measured cost and a precedent, written in the PR body.
+- A ticket filed for deferred work states its value ("what breaks if we never do it") and a
+  close trigger. 2026-11-30: a deferral ticket written as a confident to-do read like a must-do
+  a week later; asked "is this even necessary?", the honest answer was "nothing breaks today",
+  so it was cut to 3 lines at Low with a findings comment instead of growing to 8 decisions.
 - When asked "did we do X per the ticket?", audit the ticket's whole clause that names X,
   not just X. Here the clause on test stubs also set two mocking rules we had changed
   without giving a reason.

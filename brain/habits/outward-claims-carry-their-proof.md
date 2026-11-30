@@ -122,6 +122,10 @@ Each correction cost a round and some trust; measuring was cheap every time.
   A precedent the user remembers gets the same check; for "when was X archived/changed",
   cluster the artifacts' timestamps first, then search the tracker on that date.
 
+- Before drafting a new ticket, search the tracker by symptom (text ~ "<the log line or
+  file>"), not only your own notes. 2026-11-30: a note said "to file" for a leak someone
+  else had filed 18 days earlier at top priority.
+
 **Signal:** the text is going to a ticket, a DM, a PR, a channel, or a manager; or
 Giga asks "are you sure?" or "be precise".
 **Next time:** run the claims pass before the first draft is shown, not after the challenge.
