@@ -44,4 +44,32 @@ exercised", not "not needed". A failed first deploy would have ended in UPDATE_R
 or an artifact path/prefix that changes with the move.
 **Next time:** run the property diff and the rollback walk before writing the ask, not after review; when generating the list, exempt every delete handler from the precedent filter.
 
+**Third case, 2026-11-28→30 (same root cause, reads of unchanged resources):** a role
+extension written from "what the first deploy changes" (only functions) failed at execute:
+CloudFormation reads every `!GetAtt` target even when it doesn't change (a role's `.Arn`, a
+table's `.StreamArn`), so `iam:GetRole` was refused and the stack rolled back. The schema-based
+fix that followed was wrong both ways: it granted role *writes* (the owners had already removed
+those for a sibling, because the role is PR-assumable), and the audit's own skip regex hid two
+read actions the table read handler lists. A precedent table (what siblings are granted, per
+resource kind) showed the ask was mostly "same pattern, new name".
+- **Prove against reality, not schemas.** CloudTrail keeps 90 days: look up the failed deploy's
+  session name and a past *successful* deploy of the same stack (any deployer, filter
+  `invokedBy=cloudformation.amazonaws.com`). That's the list of calls CloudFormation really makes.
+  Run each (action, real ARN) through `iam simulate-custom-policy` on the rendered policy, with
+  context keys for conditions. Against master it reproduced the failure; against the PR, all
+  allowed.
+- **Refused ≠ fatal.** Some handler reads (Lambda code-signing, recursion and runtime-management
+  config) are refused on every sibling deploy, and those deploys still complete; check a
+  sibling's trail before "fixing" a refusal.
+- **A changeset `Modify` may make no calls.** Resources marked only `Dynamic /
+  ResourceAttribute` (re-evaluated because they reference a changed function) got zero API calls
+  on a past identical changeset. Permissions for them are only needed on a `Static
+  DirectModification`, so check the changeset before each execute.
+- Compare the deployed stage templates (`get-template --template-stage Processed`): identical
+  apart from names → the untested stage will produce the same changeset.
+
+**Signal:** "is this PR enough?", a deploy role failing at execute, or an audit that says "0 gaps".
+**Next time:** before sending a role ask, run the CloudTrail + simulator check on the last
+successful deploy of that stack, and read the audit's exclusion list line by line.
+
 Related: [[prove-a-permission-revoke-by-diffing-effective-access]], [[map-each-step-to-playbook-and-precedent-first]], [[a-test-must-be-able-to-fail]].

@@ -63,3 +63,9 @@ and the voice. Hand the mp4s over as plain-named files in a folder Giga browses
 (see [[visual-learner-diagram-first]]).
 
 Header gotcha (2026-11-25): the top bar holds the scene title, the chapter chips and the brand. With 8 chips, a title over ~15 characters wrapped the whole bar onto two lines, so it looked squashed. Keep titles short when there are more than 7 chips, and grab one still from every *new* scene after a render, not only the scenes that changed.
+
+**Render gotcha, 2026-11-29:** headless-browser renders started from a *background* shell
+failed on long videos (`page.screenshot: Timeout 30000ms`, ffmpeg "overread"), with 1 or 2
+workers alike; a per-frame seek test showed no hang, and the same render in the *foreground*
+took ~34 s. Cause unproven (OS throttling of background processes fits). Next time: render in
+the foreground, one video per call.

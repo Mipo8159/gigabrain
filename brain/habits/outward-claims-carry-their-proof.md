@@ -22,6 +22,11 @@ creating a ticket which does not match reality" (Giga, 2026-10-22). Hits since:
 - 2026-10-26 (re-used conclusion): an earlier session's "assuming all rows share one
   integration" was quoted as fact; a second channel got the message too.
 - 2026-10-27 (shortening): the short rewrite of a teammate's ticket merged sources
+- 2026-11-28/29: a permission ask was called "confident" several times from reasoning alone;
+  the first real deploy failed on a read nobody had modelled. Giga: "you always answered that you
+  were 100% confident … now I am stuck". Rule since: never say "confident", "final" or "100%"
+  without naming the proof that ran, how it could still fail, and what was not checked. A
+  rerun against the real system (logs, trail, simulator) beats a second review of the reasoning.
   and invented who flagged what.
 - 2026-10-27 (a test proves only its claim): a "secrets are redacted" test asserted
   the one attribute the change touched; a reviewer found the secret in a second one.

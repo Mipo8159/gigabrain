@@ -429,3 +429,8 @@ The goal is to *see* your own patterns change over the months.
 - **Before:** "please create two, very simple yet full fledged video lessons, explaining each. make sure the visualization is prioritized as I am a visual learner"
 - **After:** "Make two narrated videos (~5 min each) with the video engine, one per skill doc (sync flow; storage tables). Done when: every name in each doc appears in a scene (script-checked), frames viewed, no secret values; local only."
 - **Why:** "video" was not pinned to the format already proven, so the gate offered (and Giga accepted) a page with a Play button instead. "Full fledged" and "make sure" are feelings; a coverage script and a length make them checkable.
+
+### 2026-11-30 — a permission ask, proven before sending
+- **Before:** "I do not want to end up with the ticket with overscoping the permissions asked, or again underdetecting the ones which are needed. baseline the older precedense, AWS infra itself, and all the repos … done when you have figured out the pattern … and the length of all permissions it needs."
+- **After:** "Baseline: what siblings are granted, plus CloudTrail of the last successful deploy of this stack. Done when every permission in the diff maps to an observed call or a schema handler, every observed call is allowed in `iam simulate-custom-policy` while master reproduces the failure, and anything not observable is listed. Read-only AWS; PR draft local until I OK."
+- **Why:** both bounds (over/under) were named, which is good, but "figured out the pattern" is true once a theory exists. The live proof (trail + simulator) only arrived two prompts later via "can we not check this part?"; naming it up front would have skipped one full review round.
