@@ -61,6 +61,14 @@ who message each other. The picking rule (smallest that fits) is in
   the last fetch: a serial `--fetch` recheck of 75 repos took over 10 min, found 5
   repos behind (49 new upstream commits) and lost 1 SSH fetch. Fetch in parallel
   with a retry, and put the fetch time in the verdict.
+  Bulk "update to main" (2026-12-01, 79 repos, parallel `xargs -P 8`, well under
+  the serial 10 min): fast-forward only. For a repo on its default branch and clean,
+  `merge --ff-only`. Otherwise move the default ref without a checkout:
+  `update-ref refs/heads/<def> <new> <old>` (the old value guards the move), only if
+  `merge-base --is-ancestor`. Skip a default branch checked out in another worktree:
+  worktrees share refs, so moving it desyncs that checkout. Proof: snapshot
+  `for-each-ref refs/heads` plus a `status --porcelain` hash before and after, then
+  check every moved ref is an ancestor-move of main/master only (33 moves, 0 problems).
 - **Leave the reason behind (2026-10-27).** When creating a worktree, put one line in
   the project handoff ("worktree <path>: <why>, remove after <event>") and tell the
   user then. Before calling an artifact's origin unknown, grep `me/scorecard.md`, the

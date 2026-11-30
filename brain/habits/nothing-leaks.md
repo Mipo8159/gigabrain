@@ -83,3 +83,7 @@ through stdin (`... | sed 's/^/Header: /' | curl -H @- -o /dev/null -w '%{http_c
 a read-only endpoint, and paste back only the status code. That settled it in one round.
 Also: a pasted DB row that carries a credential field (even ciphertext) gets flagged at
 once and never echoed; suggest a projection that leaves the field out next time.
+Also (2026-11-30): Giga pasted a raw bearer token into chat to get an API call run.
+When a step needs Giga's token, hand over a command that reads it inside a subshell
+(`TOKEN=$(pbpaste) curl -H "Authorization: Bearer $TOKEN" ... -w '%{http_code}'`) and
+ask for the status only, before Giga reaches for the paste.
