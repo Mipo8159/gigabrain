@@ -53,6 +53,15 @@ fuzz that compared old and new output (0 diffs), then re-benchmarked
 
 **Repeat (2026-11-12):** a rerunnable impact script used only "1 week ago" as its baseline, and its one FAIL (log volume −40%) came from that week being high: 2 and 3 weeks back matched the "after" window. The epoch cut-off was typed in local time again and landed a year off. Build the 2–3-week comparison into the script, not the follow-up, and compute epochs with `TZ=UTC date`.
 
+**Repeat (2026-12-02):** two closing checks after an in-place stack takeover.
+(1) I told Giga to wait 24 h for a "daily job" before closing the ticket; the
+template showed that rule `State: DISABLED`, so the wait guarded nothing. Read a
+soak gate's schedule and state in the deployed config before asking anyone to
+wait on it. (2) A function's error lines after the deploy were judged without
+reading rows: aggregate counts per message bucket (401, 403, 404, network, code
+errors, failed invocations) on the same log group before and after. Same 2 lines
+per call, all auth-failure class, on both sides = pre-existing, not a regression.
+
 **Signal:** "check the metrics after the deploy", a % change on a quiet
 staging, a shared library bump, "is it stable / ready for prod".
 **Next time:** set the baseline windows, controls and pass bands before the
