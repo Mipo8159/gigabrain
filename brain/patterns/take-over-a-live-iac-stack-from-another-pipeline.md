@@ -31,7 +31,24 @@ must be backed by a call that deploy actually makes.
 4. Compare the deploy command for every other project before/after with fake `aws`/`sam`
    on PATH in a throwaway copy (byte-identical argv = no regression).
 5. After prod: archive the old repo and stop its CI project (old CI can still rerun deploys).
+6. Before the merge that hands prod over, prepare a rollback that does not depend on git:
+   with change-detection CI, reverting the merge removes the project folder, so nothing is
+   detected and nothing deploys. Save the stack's current template (`get-template`, stage
+   Original) and write the `update-stack` command with `UsePreviousValue` for every
+   parameter; whoever has write access runs it.
+7. Hand-made changes to a live resource (a schedule edited in the console) survive the
+   takeover only while the template does not change that property: CloudFormation diffs
+   against the previous template, not live state. List them and tell the stack owner.
+8. Before freezing the old repo, list its open PRs and search the tracker for in-flight
+   cross-team work naming the service: another team's change still aimed at the old repo
+   (a key-rotation PR) is lost after the freeze unless it is ported or retargeted.
+
+**More evidence:** 2026-12-01, same move, before the prod merge: revert-the-merge was the
+assumed rollback until the change detection was traced; a platform-team ticket rotating a
+shared signing key had its PR open only in the old repo, found while checking merge
+readiness, not earlier.
 
 **Signal:** "the pipeline takes over the existing stacks", "in place, no blue/green", an OPS
 or platform permission ask, secrets living in the old CI's settings.
-**Next time:** run steps 1–2 before drafting the ask; the ask lists only calls in the matrix.
+**Next time:** run steps 1–2 before drafting the ask; the ask lists only calls in the matrix;
+run steps 6–8 before asking for the prod merge.
