@@ -47,3 +47,9 @@ is about to carry the explanation, say the picture in everyday words first.
 internal names, Giga asking "where are we?".
 
 Related: [[giga-wants-argued-recommendations]], [[visual-learner-diagram-first]].
+
+**Read "show me X" against recent work first.** When X names both a system and something
+we made for it this week (a PR, a ticket, a plan), the made thing is the likely target: give
+its link and status in one line, then offer the map. 2026-12-01: "show me the infra for
+<service>" got a 30-line architecture map; Giga meant the infra PR filed that morning
+("I meant the infra PR we created, link it"). One `gh pr view` would have answered.
