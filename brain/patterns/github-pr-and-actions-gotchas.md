@@ -94,3 +94,5 @@ the bottom into the next, and prove each diff vs its base is unchanged before pu
 **2026-12-01, two more monorepo approval traps:**
 - A lockfile-only change marks *every* workspace project as affected, so one push queued a changeset job for all 16 stacks. Approving an environment approves every job waiting on it in that run, not one stack: you can't approve only the stack you meant.
 - Jobs listed as "pending" are not necessarily waiting for approval: a concurrency cap (3 at a time) shows the rest as pending too. Check the job's own steps (`gh api …/actions/jobs/<id>`) before saying "waiting for approval"; here the changeset jobs needed no approval at all, only the later execute jobs did.
+
+**2026-12-01, a ruleset blocks a "clean" PR:** `mergeStateStatus: CLEAN` and `reviewDecision: APPROVED`, yet the merge box said "blocked due to rule violation errors". The branch ruleset had `require_extra_approval_for_unattributed_changes: true`, and 3 commits (one by another person) had landed after the approval. Read `gh api repos/<o>/<r>/rules/branches/<branch>` before the merge, and ask for the re-approval up front when commits landed after the last review.

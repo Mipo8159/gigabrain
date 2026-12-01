@@ -64,3 +64,7 @@ CI has a `deploy-production` job, "monitor and abort on anomalies".
 same reply as the merge question.
 
 Related: [[judge-a-deploy-against-like-for-like-baselines]], [[a-test-must-be-able-to-fail]], [[line-up-incident-times-with-deploy-history]], [[github-pr-and-actions-gotchas]]
+
+**2026-12-01, the step-6 trap again (caught before the merge this time):** a teammate merge run had finished prod and sat 5 days on a staging approval, holding the branch slot. Settling it took ~5 approvals, because GitHub approves only the jobs waiting *at that moment* and they ran 3 at a time. The new merge's own staging job then took the slot again. Two more lessons:
+- Put "is any run on the deploy branch unfinished?" in the go/no-go checklist itself, not as a late discovery.
+- The watch script printed `ok … inv= failed=` with empty values when the secret manager timed out: a failed query must print `ERROR`, never `ok`. The same "prove the alarm path" rule applies to every hand-written check.

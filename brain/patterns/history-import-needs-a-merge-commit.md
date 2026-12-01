@@ -29,3 +29,5 @@ playbook never mentioned the merge method, and the repo allows both.
 or "allow-unrelated-histories".
 **Next time:** count the parents on the last move's PR first, then name the
 merge method in the PR body.
+
+2026-12-01: the merge box preselected "Squash and merge" (the repo allows all three methods) on a PR carrying 716 imported commits; it was caught only when the person shared a screenshot. **Next time:** name the merge method in the go/no-go checklist before the merge, not at the button.
