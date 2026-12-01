@@ -68,3 +68,8 @@ A leading space before `!` sends the line as a plain prompt and nothing runs (20
 twice, ship a validating wrapper instead.
 
 Related: [[secrets-land-in-readme]], [[double-click-client-for-every-os]] (invisible characters)
+
+2026-12-01, a lockfile repair handed over as a `!` line (same root cause: the line was never run in Giga's shell first):
+- Try 1 died with `command not found: pnpm`: the tool comes from a version manager whose shims are on PATH only in an interactive login shell, not in the `!` shell.
+- Try 2 ran, but the package manager refuses a lockfile with a missing entry unless given its explicit repair flag (the error text named it).
+- **Next time:** before handing over a `!` line, run everything except the secret-needing part yourself (`<tool> --version` through the same PATH, the command with `--help` or a dry-run flag) and put the PATH prefix in the line.

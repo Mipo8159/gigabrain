@@ -69,3 +69,5 @@ the same way. Billboard charts hide small facets: switch to a table before sayin
 with no error, because spans only go back 8 days. The rule above was known
 but not applied. Check `min(timestamp)` per event type first, then pick the
 event type that matches the window.
+
+- Same trap with log groups (2026-12-01): `aws.logGroup LIKE '%<function>'` also matched the other environments' groups, and "6 network errors" was briefly reported for a service that had 0. Anchor the environment in the filter (`LIKE '/aws/lambda/<svc>-<env>%'`), and when one number looks off, rerun it with the narrower filter before reporting it.

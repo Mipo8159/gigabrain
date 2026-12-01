@@ -90,3 +90,7 @@ number/branch and state words, and fix them in the same step. To verify `gh pr e
 expect a tracker integration to append reference links at the bottom; a strict `cmp`
 reports a false mismatch. Updating a stack's bottom branch: merge the base into it, then
 the bottom into the next, and prove each diff vs its base is unchanged before pushing.
+
+**2026-12-01, two more monorepo approval traps:**
+- A lockfile-only change marks *every* workspace project as affected, so one push queued a changeset job for all 16 stacks. Approving an environment approves every job waiting on it in that run, not one stack: you can't approve only the stack you meant.
+- Jobs listed as "pending" are not necessarily waiting for approval: a concurrency cap (3 at a time) shows the rest as pending too. Check the job's own steps (`gh api …/actions/jobs/<id>`) before saying "waiting for approval"; here the changeset jobs needed no approval at all, only the later execute jobs did.

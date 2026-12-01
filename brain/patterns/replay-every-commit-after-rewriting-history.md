@@ -52,3 +52,5 @@ history as a separate root) was moved onto the PR head.
   snapshot's lockfile is byte-identical (see (3) above for why it lies otherwise).
 **Signal:** "stack on <open PR>", "rebase onto their branch", a merge commit in the series.
 **Next time:** backup branch → recreate merge → cherry-pick first-parent → regenerate lock → per-step hash compare → gate.
+
+- A lockfile with a *missing* entry (an importer still points at an old peer-set key after a stacked branch merged its base) can't be regenerated with `--lockfile-only` alone: pnpm refuses to read it. Merge the base first, then `pnpm install --lockfile-only --fix-lockfile`; expect a one-line diff on the stale importer (2026-12-01).
