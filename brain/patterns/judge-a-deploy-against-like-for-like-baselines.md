@@ -62,6 +62,18 @@ reading rows: aggregate counts per message bucket (401, 403, 404, network, code
 errors, failed invocations) on the same log group before and after. Same 2 lines
 per call, all auth-failure class, on both sides = pre-existing, not a regression.
 
+**Repeat (2026-12-02, later):** closing check on Lambda log aggregates after a
+runtime upgrade (Node 24). (1) A "failed invocations" filter (`Runtime.%Error%`)
+showed 4 vs 0. It was matching a stack-frame name the new runtime prints inside
+already-caught, logged errors. The old runtime printed a different frame, so the
+same errors never matched before. Facet the matched token before calling a hit a
+failure, and count the runtime's own failure lines (`Invoke Error`, `errorType`,
+timeouts). (2) The p95 I reported included cold starts. That hid a 2× warm-path
+slowdown on a second small GET, which I found a turn after saying "healthy".
+Report warm p95 (exclude `Init Duration` lines) next to the cold-inclusive figure.
+(3) 2-hour p95 windows with n≈20 paged on normal variance. Watches use a
+cumulative since-deploy window against the same span last week.
+
 **Signal:** "check the metrics after the deploy", a % change on a quiet
 staging, a shared library bump, "is it stable / ready for prod".
 **Next time:** set the baseline windows, controls and pass bands before the
