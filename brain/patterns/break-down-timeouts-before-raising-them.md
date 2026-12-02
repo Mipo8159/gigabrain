@@ -30,6 +30,12 @@ was "raise it to 60 s, those jobs will finish". The breakdown showed:
    a mock slow server, and simulated timeout + retries; assert both cases (helps / can't help).
 5. Word the done-line so the opposite result can pass ("show whether 60 s fixes it").
 
+6. Why it never recovers: check whether the job reads its whole backlog (no LIMIT) and marks
+   rows done only after the full loop. Then one run past the server limit means nothing is
+   marked, the next run is bigger, and the job is stuck for good. The fix is batch + mark per
+   batch + a deliberate backlog drain (not a mass send of stale items); also ask whether the
+   feature is still used before fixing it (2026-12-02 follow-up: the UI it pointed to was gone).
+
 **Signal:** "it times out, should we raise the timeout?", a timeout rate quoted as one number,
 "6 s is too low".
 **Next time:** facet the timeouts by job and read the server's duration before giving any verdict.
