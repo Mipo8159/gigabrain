@@ -126,6 +126,16 @@ Each correction cost a round and some trust; measuring was cheap every time.
   file>"), not only your own notes. 2026-11-30: a note said "to file" for a leak someone
   else had filed 18 days earlier at top priority.
 
+- A ticket that copies a sibling's precedent ("do what was done for service X") inherits
+  the precedent's facts as guesses. 2026-12-02: the first two drafts of a follow-up
+  migration ticket held ~10 wrong claims taken from memory of the precedent (disabled CI
+  jobs described as the deploy path, a log/auth convention the precedent never adopted, a
+  test file presented as a straight copy). An independent claim-verify pass on the main
+  branch, done before filing, found 14 right, 3 partly right, 0 wrong. Verify against the
+  precedent's code on main, not your memory of its PR.
+- A ticket's plan stands alone (Giga, 2026-12-02): describe this work in full, and don't
+  cross-reference other tickets' plans. Keep only the parent epic and one fact link.
+
 **Signal:** the text is going to a ticket, a DM, a PR, a channel, or a manager; or
 Giga asks "are you sure?" or "be precise".
 **Next time:** run the claims pass before the first draft is shown, not after the challenge.
