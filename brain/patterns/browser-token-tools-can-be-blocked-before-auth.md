@@ -1,0 +1,46 @@
+---
+name: browser-token-tools-can-be-blocked-before-auth
+description: "A locally-run tool that reuses a browser session's tokens (Slack xoxc/xoxd and the like) can get an empty 403 that is refused before the token is ever checked. On a managed machine the browser's network path and the CLI's can differ, so valid tokens still fail. Distinguish it from invalid_auth, and treat it as an IT/environment question, not a setup bug."
+metadata:
+  type: feedback
+---
+
+**In short:** when a tool authenticates as the user by replaying their browser
+session (e.g. `korotovsky/slack-mcp-server` with `xoxc` + the `d` cookie), an
+**empty-body 403** means the request was refused *before* auth, not that the
+token was wrong. A wrong/expired token comes back as a JSON body with
+`"error":"invalid_auth"` and a 200 HTTP status. Empty 403 = the edge rejected the
+client itself.
+
+**Why:** 2026-12-04, setting up Slack MCP on a company-managed Mac. Fresh
+`xoxc`/`d` taken from a session that was still logged in and working in the
+browser gave `403` with a 0-byte body — from the server, and from plain `curl`
+with a browser `User-Agent`. A no-token `api.test` returned 200, so the network
+and DNS were fine. The browser reached Slack; the CLI on the same machine did
+not. The likely cause (never confirmed, because confirming it meant reading MDM
+policy, which the safety classifier stops — see
+[[safety-classifier-stops-some-tasks]]) was a managed-device network path the
+browser uses and command-line apps don't.
+
+**How to tell it apart, cheapest first (all no-secret, Giga runs them):**
+1. `curl -s -o /dev/null -w '%{http_code}' https://<service>/api/<noauth-endpoint>`
+   — 200 proves the network is fine; the block is client- or path-specific.
+2. Reload the browser tab: still logged in ⇒ tokens are valid, so the 403 isn't
+   them. Logged out ⇒ the service revoked the session (then stop; see below).
+3. `curl -4` vs `curl -6` to a no-token endpoint — one working and not the other
+   points at an address-family rule.
+4. Run the **same wrapper** on a colleague's machine with *their* tokens; or
+   their tokens on yours. Isolates machine/network vs account/token.
+
+**Signal:** a browser-session-token tool fails with an empty-body 403 or
+`CONNECTION_CLOSED` at startup; the same credentials work in the browser;
+"it works for a colleague with the identical setup."
+
+**Next time:** don't keep re-extracting tokens or adding browser-spoof env vars —
+repeated failed logins risk the service flagging the account, and each new token
+pair behaves the same. Prove the token is valid (step 2), prove the network is up
+(step 1), then escalate the difference to whoever owns the device/network, or ask
+the colleague whose identical setup works what their machine or network has that
+yours doesn't. The clean alternative to browser tokens is a proper app/user token
+(Slack `xoxp` from an installed app), which needs a workspace admin.
+Related: [[nothing-leaks]] (tokens never transit the chat).

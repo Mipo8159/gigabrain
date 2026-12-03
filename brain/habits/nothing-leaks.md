@@ -87,3 +87,19 @@ Also (2026-11-30): Giga pasted a raw bearer token into chat to get an API call r
 When a step needs Giga's token, hand over a command that reads it inside a subshell
 (`TOKEN=$(pbpaste) curl -H "Authorization: Bearer $TOKEN" ... -w '%{http_code}'`) and
 ask for the status only, before Giga reaches for the paste.
+
+**Capturing a secret a human extracts, without it touching the chat (2026-12-04).**
+Walking Giga through pulling Slack browser tokens, the token leaked twice — once in
+a DevTools screenshot, once pasted straight into chat — despite a warning each time.
+The working mechanism: the secret only ever goes **clipboard → store**, never into a
+message. A tiny local helper reads the clipboard, checks the expected prefix, writes
+to the macOS Keychain, and clears the clipboard; Giga copies in the browser and types
+only a keyword (`xoxc`), and Claude runs the helper (`pbpaste`), so no value is ever
+typed or pasted. Store with the Keychain (`security add-generic-password -U -s NAME -w
+"$(pbpaste)"`), not plain-text MCP config, and have the wrapper read it at launch
+(`security find-generic-password -s NAME -w`). Rules that held up: in DevTools use
+`copy(...)` so the console prints `undefined` and the value lands on the clipboard
+instead of on screen; never ask for a screenshot of a cookie/token panel; if a value
+does leak, say so at once and have Giga sign out + back in to rotate the session before
+continuing — the already-saved token is dead. See
+[[browser-token-tools-can-be-blocked-before-auth]] for why those tokens may still fail.
