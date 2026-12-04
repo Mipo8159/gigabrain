@@ -27,6 +27,14 @@ are off. Before switching, list everything outside the old stack that uses the o
 - Read live: each old rule's targets, plus a repo-wide grep for the rule names (scripts, alarms).
 - Ask the owners in the first ops request: other targets get their own trigger, togglers learn the new names.
 
+- A by-hand switch of rule state is drift: the next deploy of that stack resets it. 2026-12-03:
+  staging was switched by hand for testing while the template still said `none`; the merge
+  run would have turned staging's new rules off with the old ones already off (no jobs at
+  all). Fix: set the parameter to match what runs (`all`) in the same PR, so the merge is the
+  prod switch; disable the old prod rules right before the merge.
+- A test switch by hand (old off, new on, count runs, roll back) is cheap and reversible:
+  it found an auth bug in 8 minutes that no local test could.
+
 **Signal:** a migration of a service that has cron, schedules or periodic rules.
 **Next time:** run the translate assertion and the targets/name grep before writing the template.
 
