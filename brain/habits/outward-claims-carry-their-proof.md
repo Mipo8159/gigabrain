@@ -140,6 +140,15 @@ Each correction cost a round and some trust; measuring was cheap every time.
 Giga asks "are you sure?" or "be precise".
 **Next time:** run the claims pass before the first draft is shown, not after the challenge.
 
+- 2026-12-04 (team-channel post): the draft was checked claim by claim only on Giga's 4th
+  certainty ask. That pass found an "every run fails at the limit" claim backed only by avg/max
+  (min was 0.64 s, so the wording became "every run fails"), "sent" that was really "queued",
+  and a fact that changed the ask (the job had queued 0-7 emails a week even before breaking).
+  Rule: "every / none / never / since X" claims need a min + count or a zero count, not an
+  average; write the claim-by-claim check script before showing the first draft, not after.
+  **Signal:** a message for a channel or ticket is being drafted. **Next time:** table of
+  sentence | number | rerunnable query, shown with draft v1.
+
 Related: [[giga-wants-argued-recommendations]], [[fact-check-generated-knowledge]], [[a-test-must-be-able-to-fail]].
 
 - Length rule (moved from CORE 2026-11-19): read 2–3 of the team's own first; missed 4× before it moved into CORE.
