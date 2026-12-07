@@ -152,3 +152,8 @@ Giga asks "are you sure?" or "be precise".
 Related: [[giga-wants-argued-recommendations]], [[fact-check-generated-knowledge]], [[a-test-must-be-able-to-fail]].
 
 - Length rule (moved from CORE 2026-11-19): read 2–3 of the team's own first; missed 4× before it moved into CORE.
+- 2026-12-07 (count the effect, not the flag): "users marked as emailed" (12)
+  was a proxy, so the post said "at most 12". A one-row count of the emails
+  actually queued (76, last one 5 days before the break) became the headline.
+  When a flag stands in for an outcome, word it as an upper bound and query the
+  outcome table before posting.
