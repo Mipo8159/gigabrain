@@ -37,6 +37,9 @@ upstream exists).
 - Keep history small and final before review: fold follow-up fixes into the commit
   they belong to *before* the first push (6 commits squashed to 3 after the fact cost
   a backup branch, a force-push and a CI rerun).
+- No commit per bot nit (Giga 2026-12-07: "I do not want to spread minimalistic
+  commits"). A cosmetic review nit rides along with the next real change, or is
+  answered and skipped; never a one-line commit + push of its own.
 
 **Gigabrain itself (2026-11-08):** `/retro` commits only `brain/ me/ ai-craft/`, so
 gigabrain tooling built in a session (a hook in `global/hooks/`, eval briefs/exams,

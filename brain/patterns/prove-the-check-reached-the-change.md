@@ -43,3 +43,15 @@ deployment (`gh api repos/<o>/<r>/deployments` + statuses) showed other teams ha
 redeployed 5 of the 6 services since. A green run would have tested their branches.
 Before any e2e or manual check on a shared env, list *service → deployed ref* and
 compare it to the PR heads.
+
+**Third case, "merged" is not "live" (2026-12-07):** after a proxy-routing PR merged,
+Claude said staging "already has our line". The deployment statuses showed another
+team's branch had been live on that shared staging since that morning, so staging
+traffic still went to the old backend (a probe confirmed it, 3/3). Merge history says
+what *will* deploy; only the env's last successful deployment says what *is* live.
+
+**Fourth case, an empty-vs-empty compare (2026-12-07):** a secret "matched" between
+the old and new function because the old one had no env vars at all: both sides were
+empty. A comparison only proves something when both sides are non-empty; print each
+side's length (never the value) next to the verdict.
+**Next time:** any equality check reports `len(a)`, `len(b)` and fails when either is 0.
