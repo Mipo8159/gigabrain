@@ -28,3 +28,9 @@ sequence stale again; note that in the handover rather than fighting it.
 in the app; seed files with literal `id:` values.
 **Next time:** compare sequence vs MAX(id) before writing the endpoint, and fold
 the `setval` into the feature's migration.
+
+**Related (2026-12-08, a work repo): sequences ignore ROLLBACK.** A dry run of a
+data-copy script inside `BEGIN … ROLLBACK` still used up 13 ids. The committed run
+got the next 13, so ids quoted from the dry run pointed at nothing (404s in the
+end-to-end check, a wrong undo note). Take ids only from the committed run's
+`RETURNING` output, and treat dry-run ids as throwaway.

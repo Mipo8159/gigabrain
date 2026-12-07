@@ -483,3 +483,8 @@ The goal is to *see* your own patterns change over the months.
 - **Before:** "help me add a configurable number for content creators earnings … configured by super admin … percentage configurable per content creator … in the list … either 'no' or that percentage … done when you successfully implement these changes"
 - **After:** "Per-creator earnings %, SUPER_ADMIN only, default 50. On each paid lesson purchase record the creator's share (ledger, not coins) in the same transaction. List shows 'no' or 'N%'. Done when: migration up/down/up local; a 100-coin lesson at 30% writes 30 coins / €3.00; bulk, owned, self-purchase and non-creator cases write the right rows; ADMIN setting % gets 403; core tsc/eslint + admin build clean. Working tree only; reviewer in background."
 - **Why:** the rule set was well described (who sets it, the default question, the list display), but the done-line was "implemented". Payout form (ledger vs coins) and default were the two real decisions; both had to be asked for.
+
+## 2026-12-07 · second-hand "field is missing" report
+- **Before:** "check /api/v1/my-channel, the front is saying that the views are not comming" (asked four times in different forms over the session)
+- **After:** "Frontend says `viewsCount` is missing from GET /my-channel on staging. Here's their raw response: <json>. Done when: the field's path in that JSON is named, or the cause (env / array / falsy 0) is shown with the deployed commit."
+- **Why:** the code and data were fine every time. Without the raw response and the environment, each round re-proved the backend and the report stayed open.

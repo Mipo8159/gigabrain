@@ -55,3 +55,12 @@ the old and new function because the old one had no env vars at all: both sides 
 empty. A comparison only proves something when both sides are non-empty; print each
 side's length (never the value) next to the verdict.
 **Next time:** any equality check reports `len(a)`, `len(b)` and fails when either is 0.
+**Same root, API-field variant (2026-12-07, a work repo):** "field X isn't coming in
+the GET response" took four rounds. The field was deployed and filled, but the report
+could have come from three other places: (1) an environment without it: the commit
+was on the staging branch but in no production release tag (`git tag --contains <sha>`);
+(2) a sibling array in the same response that never had the field; (3) a client
+truthiness check (`if (x.viewsCount)`) that hides `0` exactly like a missing field.
+**Signal:** "X is not coming / not returned" relayed second-hand.
+**Next time:** ask for one raw response plus its environment before reading code,
+and list those three causes in the first reply.
