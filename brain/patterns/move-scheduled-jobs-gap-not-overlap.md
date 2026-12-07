@@ -32,6 +32,9 @@ are off. Before switching, list everything outside the old stack that uses the o
   run would have turned staging's new rules off with the old ones already off (no jobs at
   all). Fix: set the parameter to match what runs (`all`) in the same PR, so the merge is the
   prod switch; disable the old prod rules right before the merge.
+- When the merge is the switch, check the deploy branch's run queue is empty *before* turning
+  the old rules off: a waiting older run held the slot and stretched a 1-minute gap to 14
+  (2026-12-07, see [[merge-can-be-a-deploy-pin-the-abort-line-first]] step 6).
 - A test switch by hand (old off, new on, count runs, roll back) is cheap and reversible:
   it found an auth bug in 8 minutes that no local test could.
 

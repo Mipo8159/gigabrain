@@ -74,6 +74,12 @@ Report warm p95 (exclude `Init Duration` lines) next to the cold-inclusive figur
 (3) 2-hour p95 windows with n≈20 paged on normal variance. Watches use a
 cumulative since-deploy window against the same span last week.
 
+2026-12-07, same trap in a log count: a regex `/401/` found 5–45 "auth errors" per check after a
+switch; every one was digits inside a request ID or URL. Count status with an anchored
+pattern (`status\D{0,6}401\b|Unauthorized`) and print the context of a few hits, redacted,
+before reporting. Also: epoch start times from `datetime(...).timestamp()` use the local
+zone; use `calendar.timegm` for UTC.
+
 **Signal:** "check the metrics after the deploy", a % change on a quiet
 staging, a shared library bump, "is it stable / ready for prod".
 **Next time:** set the baseline windows, controls and pass bands before the
