@@ -107,6 +107,10 @@ Each correction cost a round and some trust; measuring was cheap every time.
   So is a status line in Giga's own prompt (2026-11-20: "step 2 is sent" was repeated as fact;
   ticket search + git showed nothing was filed). Check "sent / merged / deployed" before building on it.
   When a fact turns out wrong, grep every memory note for it and fix all copies.
+  2026-12-08: a tracker link typed from memory used the wrong site host ("not opening"), and a
+  ticket's asks were described from notes twice, both wrong (it had 3 asks, so "it can close now"
+  was false). Links and IDs come from a tool result (`webUrl`), and what a ticket asks comes from
+  reading the ticket, before saying either.
 - "Is this 100% guaranteed?" splits into what is proven *now* (the error text from the
   system itself, on the current head) and what only a future run can prove; word the
   message so it claims only the first.

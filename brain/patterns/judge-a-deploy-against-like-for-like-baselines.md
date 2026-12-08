@@ -80,6 +80,13 @@ pattern (`status\D{0,6}401\b|Unauthorized`) and print the context of a few hits,
 before reporting. Also: epoch start times from `datetime(...).timestamp()` use the local
 zone; use `calendar.timegm` for UTC.
 
+**Repeat (2026-12-08):** soak sign-off of a Lambda service on a new runtime. ERROR
+lines per function equalled its cold-start count exactly: a runtime deprecation warning
+printed once per cold start. Prove it without reading rows: count the lines against
+`Init Duration` and facet the warning code alone (`aparse` the `DEP0…` token). A failed
+worker run during the soak came from the other environment (its run title named it):
+read a failed run's environment before counting it against prod.
+
 **Signal:** "check the metrics after the deploy", a % change on a quiet
 staging, a shared library bump, "is it stable / ready for prod".
 **Next time:** set the baseline windows, controls and pass bands before the
