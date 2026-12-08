@@ -30,6 +30,12 @@ port any transform into the new service (or its deploy step).
 - Guard such checks against empty input: a missing function or empty value makes
   `"" in file` true. One false "yes" came from a function that didn't exist yet.
 
+**Also on the new side (2026-12-08):** SAM's `--parameter-overrides` parser stops an unquoted
+`Key=Value` at the first whitespace or `"` and drops the rest without an error (`samcli/cli/types.py`).
+A token stored as `Bearer x` or a line-wrapped base64 key would deploy truncated, pass `MinLength`,
+and show only as `*****`. When a deploy script feeds parameter-store values into overrides, refuse
+values with whitespace or `"` (name the key, never the value) and pin it with a planted-value test.
+
 **Signal:** a migration where secrets/config came in through a deploy CLI flag (`-e`, `--env`)
 and now come through IaC parameters; a 401/403 after a switch with "the same" secret.
 **Next time:** read the legacy parser in the same step as the parity tests.
