@@ -22,7 +22,26 @@ policy, which the safety classifier stops — see
 [[safety-classifier-stops-some-tasks]]) was a managed-device network path the
 browser uses and command-line apps don't.
 
+**Later evidence (same week, another session) weakens the network-path guess.**
+The same `d` cookie with the token of a *second* workspace the user belonged to
+got `ok: true` from the CLI, while the main workspace's token kept getting the
+empty 403. That held with the token from `localStorage`, with one copied from a
+live request payload, and after dropping the spoofed UA/TLS settings so the
+config matched a colleague's working one (only the two tokens). So the CLI's
+network path was fine and the refusal was specific to that workspace (or that
+cookie/session pairing). Open guesses: more than one `d` cookie in the browser,
+or a session that only the browser can renew.
+
+**Gotcha: pick the workspace token by team ID, never by domain substring.**
+`localConfig_v2.teams` holds one token per signed-in workspace. Matching the
+domain with `includes('<company>')` silently picked a test workspace. All
+searches then came back empty, and that was the tell. Take the team ID from the
+URL (`app.slack.com/client/T…`) and index `teams['T…']`. Check what you got with
+`channels_me` before the first real query.
+
 **How to tell it apart, cheapest first (all no-secret, Giga runs them):**
+0. Same `d` cookie with another workspace's token: `ok` there means the cookie
+   and the network path are fine, and the problem is that workspace.
 1. `curl -s -o /dev/null -w '%{http_code}' https://<service>/api/<noauth-endpoint>`
    — 200 proves the network is fine; the block is client- or path-specific.
 2. Reload the browser tab: still logged in ⇒ tokens are valid, so the 403 isn't
