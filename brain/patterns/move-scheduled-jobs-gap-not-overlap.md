@@ -37,6 +37,12 @@ are off. Before switching, list everything outside the old stack that uses the o
   (2026-12-07, see [[merge-can-be-a-deploy-pin-the-abort-line-first]] step 6).
 - A test switch by hand (old off, new on, count runs, roll back) is cheap and reversible:
   it found an auth bug in 8 minutes that no local test could.
+- Asking the owners is not enough: make "every other target has its own trigger, verified live"
+  a precondition of turning the old rule off. 2026-12-07/08: the second target was named in the
+  ops request two weeks earlier, the request sat in To Do, the old rule was turned off anyway,
+  and the other team's daily job silently missed a run. Fix landed the next day as a tiny
+  standalone rule stack (the repo's existing pattern), not as a target on the new stack: a
+  hand-added target on an IaC-managed rule can vanish on the next deploy.
 
 **Signal:** a migration of a service that has cron, schedules or periodic rules.
 **Next time:** run the translate assertion and the targets/name grep before writing the template.

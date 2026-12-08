@@ -64,3 +64,12 @@ and each "are you absolutely sure?" turned up more:
 asking "was X removed too?"; Giga asking for certainty about completeness.
 **Next time:** answer the first removal question with the identifier list and the
 all-repo sweep, before scoping any PR. Related: [[ticket-names-where-code-used-to-live]].
+
+**2026-12-08, deleting a legacy IaC stack after a migration:** the "safe to delete" sweep that
+held up, all read-only: stack resources and exports (any `ImportValue` consumers); who may
+invoke each function (resource policy principals) and invocations since the switch; which
+functions use the stack's roles; alarms on its resources; every repo/infra grep for its
+physical names; the custom-resource provider the delete will call still exists; and the old
+repo's CI. That last one mattered most: the old repo still deployed on merge and had open
+bot PRs, so archiving it was more urgent than deleting the stack. Anything still unproven (a
+schedule that hasn't fired yet) gates the delete, not the archive.

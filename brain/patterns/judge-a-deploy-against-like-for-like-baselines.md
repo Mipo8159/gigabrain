@@ -86,6 +86,10 @@ printed once per cold start. Prove it without reading rows: count the lines agai
 `Init Duration` and facet the warning code alone (`aparse` the `DEP0…` token). A failed
 worker run during the soak came from the other environment (its run title named it):
 read a failed run's environment before counting it against prod.
+2026-12-08: "0 timeouts" was reported for a whole day while 863 executions hit the limit. Newer
+Lambda runtimes don't log `Task timed out`; the only mark is `Status: timeout` on the REPORT
+line. Count timeouts from REPORT (`Status: timeout`, or `@duration >= limit`), and sanity-check
+any zero against the duration max/p99 before reporting it.
 
 **Signal:** "check the metrics after the deploy", a % change on a quiet
 staging, a shared library bump, "is it stable / ready for prod".

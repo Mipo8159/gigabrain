@@ -53,3 +53,7 @@ we made for it this week (a PR, a ticket, a plan), the made thing is the likely 
 its link and status in one line, then offer the map. 2026-12-01: "show me the infra for
 <service>" got a 30-line architecture map; Giga meant the infra PR filed that morning
 ("I meant the infra PR we created, link it"). One `gh pr view` would have answered.
+
+2026-12-08: "this is too much to read for me, while I am working on parallel on other tasks.
+keep it simple" after a 5-step plan. When Giga is multitasking, a status/next-step answer is a
+≤5-row table or ≤5 lines with the one action first; the rest waits for "details".
