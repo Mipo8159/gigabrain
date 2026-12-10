@@ -161,3 +161,8 @@ Related: [[giga-wants-argued-recommendations]], [[fact-check-generated-knowledge
   actually queued (76, last one 5 days before the break) became the headline.
   When a flag stands in for an outcome, word it as an upper bound and query the
   outcome table before posting.
+- 2026-12-09 (handoff note vs the ticket's own gate): a draft DM said cleanup was
+  "clear to go" because a memory note said "check passes → tell DevOps to delete".
+  The ticket Giga had filed said "only after the first weekly run". Reading the
+  ticket for another question caught it before sending. A go-ahead quotes the
+  ticket's written condition, not the note's summary of it.

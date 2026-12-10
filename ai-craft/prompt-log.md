@@ -439,3 +439,8 @@ The goal is to *see* your own patterns change over the months.
 - **Before:** "use fable model, to analyze in depth this ticket. a lot has changed since that day, so this might be needing a full scale investigation."
 - **After:** "Re-check every claim in the ticket against today (still true / changed / wrong, with evidence), list what changed since filing, and answer first: is it still worth doing? Done when: claim table + keep/park/close recommendation + revised draft. Read-only; aggregate New Relic only; I decide the Jira text."
 - **Why:** the real question ("is this ticket even necessary?") came three prompts later, after a full rewrite with 8 decisions. Putting "is it still worth it" in the first ask would have gone straight to "park it at Low".
+
+### 2026-12-09 — chained status ask
+- **Before:** "if bamboo check confirmed, let us check what archieval ticket doing for async tasks"
+- **After:** "Check the nightly job ran from its new trigger (invocations ≥ 1, errors, duration vs timeout; CloudWatch read-only), then read the archive ticket and the repo (status, assignee, archived flag, live deploy workflow). Done when: one table, plus whether the ticket's own conditions are met. No Jira writes; I send any message."
+- **Why:** the gate's question batch was rejected because Giga's real question ("how did the last run go?") wasn't in the prompt. Naming the metric and asking "are its conditions met" would also have caught the ticket's "wait for the weekly run" gate before a draft said "clear to go".
