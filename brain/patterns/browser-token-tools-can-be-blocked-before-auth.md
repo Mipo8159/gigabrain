@@ -29,8 +29,17 @@ empty 403. That held with the token from `localStorage`, with one copied from a
 live request payload, and after dropping the spoofed UA/TLS settings so the
 config matched a colleague's working one (only the two tokens). So the CLI's
 network path was fine and the refusal was specific to that workspace (or that
-cookie/session pairing). Open guesses: more than one `d` cookie in the browser,
-or a session that only the browser can renew.
+cookie/session pairing). A third session ruled out the rest: a single `d`
+cookie, a fresh sign-out/sign-in pair, server versions from three releases, VPN
+on and off (with the proxy PAC checked: chat hosts went direct). All gave 403.
+Remaining suspect: **account type**. The user was a workspace *guest*, and the
+colleague for whom it worked may be a full member. Unconfirmed.
+
+**Compare accounts before machines.** When "identical setup works for a
+colleague", ask early whether you have the same role/account type
+(guest vs member, admin, SSO-only). It costs one message, and it is the one
+difference no amount of token or network testing can reach. Here it was found
+only after seven ruled-out rows.
 
 **Gotcha: pick the workspace token by team ID, never by domain substring.**
 `localConfig_v2.teams` holds one token per signed-in workspace. Matching the
