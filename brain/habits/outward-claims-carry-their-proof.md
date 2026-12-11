@@ -153,6 +153,11 @@ Giga asks "are you sure?" or "be precise".
   **Signal:** a message for a channel or ticket is being drafted. **Next time:** table of
   sentence | number | rerunnable query, shown with draft v1.
 
+- 2026-12-11 (a zero outside its window): "0 cold starts since the deploy" came from a
+  metrics query that started 12 s after the cold start it was meant to count. A zero
+  count is proof only when the window demonstrably covers the event: start it before
+  the deploy timestamp and say the window in the claim.
+
 Related: [[giga-wants-argued-recommendations]], [[fact-check-generated-knowledge]], [[a-test-must-be-able-to-fail]].
 
 - Length rule (moved from CORE 2026-11-19): read 2–3 of the team's own first; missed 4× before it moved into CORE.

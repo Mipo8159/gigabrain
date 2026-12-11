@@ -35,6 +35,11 @@ runs if the glob has no match in cwd.
   (`Executable not found in $PATH: npx`). Tell Giga it's PATH, not a missing tool.
   2026-11-25: `pnpm moon run` failed with `Command "moon" not found`; moon lives in
   `~/.proto/bin`, so add that too, or run the package's own `pnpm run test` in its dir.
+  2026-12-11: Giga's `!` shell had no proto shims either (`command not found: pnpm` after
+  the token helper loaded fine). Hand over `! … && PATH="$HOME/.proto/shims:$PATH" pnpm install`.
+  The proto shims also need a version outside a pinned repo (`PROTO_NODE_VERSION=…`). After
+  Giga runs an install, confirm the lockfile diff before running checks: the first attempt
+  changed nothing, and testing then would have tested the old version.
 - **`echo` interprets backslashes:** zsh `echo "$rows"` turned a `\n` inside a stored perl
   expression into a real newline, splitting a data row (2026-11-16). Write data with
   `print -r --`, `printf %s`, or straight `grep` into the file, never `echo`.

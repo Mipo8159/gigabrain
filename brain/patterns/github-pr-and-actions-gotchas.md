@@ -91,6 +91,15 @@ expect a tracker integration to append reference links at the bottom; a strict `
 reports a false mismatch. Updating a stack's bottom branch: merge the base into it, then
 the bottom into the next, and prove each diff vs its base is unchanged before pushing.
 
+**2026-12-11, a review fix collided with two things the push didn't check:**
+- The PR body recorded the opposite decision ("library stays on 8, upgrade gets its own
+  ticket"). The reviewer's ask reversed it, and the line was found only after the checks
+  ran. Before pushing a review fix, grep the body for the package or term you changed.
+- Another team had opened a PR stacked on this branch, which nobody here knew about. It
+  showed up only in the CI fetch log after the push, and the new commit conflicted with
+  it in `package.json`. Run `gh pr list --base <your-branch>` before pushing to a long-lived
+  PR branch, and warn that PR's owner when you touch the same files.
+
 **2026-12-01, two more monorepo approval traps:**
 - A lockfile-only change marks *every* workspace project as affected, so one push queued a changeset job for all 16 stacks. Approving an environment approves every job waiting on it in that run, not one stack: you can't approve only the stack you meant.
 - Jobs listed as "pending" are not necessarily waiting for approval: a concurrency cap (3 at a time) shows the rest as pending too. Check the job's own steps (`gh api …/actions/jobs/<id>`) before saying "waiting for approval"; here the changeset jobs needed no approval at all, only the later execute jobs did.
