@@ -31,3 +31,11 @@ or "allow-unrelated-histories".
 merge method in the PR body.
 
 2026-12-01: the merge box preselected "Squash and merge" (the repo allows all three methods) on a PR carrying 716 imported commits; it was caught only when the person shared a screenshot. **Next time:** name the merge method in the go/no-go checklist before the merge, not at the button.
+
+**Upstream commits after the import (2026-12-10):** the source repo merged two more commits
+after the import PR was open. Re-running `filter-repo --to-subdirectory-filter` on a fresh clone
+gave a *different* hash for the same commit than the import had, so a
+second history merge would have duplicated the whole history. Port them as one ordinary commit
+whose message names the source commits/PRs, and freeze the source repo (its deploy switch off)
+so it can't drift again. Check: rewrite on a scratch clone and compare one known commit's hash
+before choosing re-merge over port.

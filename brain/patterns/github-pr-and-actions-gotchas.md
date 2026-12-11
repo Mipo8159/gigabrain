@@ -99,3 +99,18 @@ the bottom into the next, and prove each diff vs its base is unchanged before pu
 
 **2026-12-08, CI widened the deploy set and a local run didn't show it:** a monorepo's affected-script read the base revision's params file with `git show <base>:<file>`. CI checks out with `filter: blob:none` and `persist-credentials: false`, so a blob that changed on the branch is not local and can't be fetched lazily. The script fell back to "every entry", and two more services got changesets. The same command run locally (full clone) listed one service, so the local check "proved" the wrong thing. Earlier runs passed only because the file was unchanged, so the base blob matched HEAD's and was already present. Read the `detect` job log after the first push that changes such a file (look for the fallback WARNING); the local query is not proof. Then check the last merge that hit the same fallback: its extra changesets were empty, so the widening was harmless.
 
+**One environment approval releases every job waiting on it (2026-12-10):** GitHub approves
+deployments per environment, not per job (`pending_deployments` lists environments only). In a
+monorepo run where three services' `deploy-staging` jobs all wait on `staging`, approving the one
+you want deploys all three, and the extra two can overwrite another team's open-PR build on
+shared staging. Before saying "approve", read each waiting job's changeset: if a sibling's isn't
+empty, find who deployed that env last (the cicd runs' successful `deploy-staging (<app>)` jobs)
+and clear it with them first.
+
+**Read a workflow's `if:` gates before telling someone to dispatch it (2026-12-10):** a manual run
+came back green with every deploy job *skipped* because its gate variable (`vars.X == 'true'`) had
+been deleted to freeze the repo, and a `choice` input defaulted to `none`. One wasted run plus a
+round trip. Before "click Run workflow": `git show origin/<branch>:.github/workflows/<f>.yml`, list
+each job's `if:`, check `gh variable list` has the variables and name the exact input values.
+Also count the approvals: a changeset job that uses the environment waits for its own approval
+before the execute job's.

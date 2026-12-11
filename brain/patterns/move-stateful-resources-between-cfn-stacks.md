@@ -33,3 +33,12 @@ the resources, so it needs `sqs:TagQueue`, `sqs:SetQueueAttributes` and
 legacy stack that still owns data.
 **Next time:** write the three templates and the per-stage flag plan before the first
 deploy, and ask the ops team for the import in the same request as the tag permissions.
+
+**Stages drift when only one gets the last change (2026-12-10):** a template change (a removed
+IAM policy line) reached prod through the old pipeline but staging's last deploy predated it.
+The new deploy role could read that Lambda role but not `PutRolePolicy` it, so one template could
+not pass both stages: keep the line → prod fails, drop it → staging fails. Fix: run the old,
+privileged pipeline once on the lagging stage, then take over. Proof that the catch-up run is
+safe: its changeset rows were identical to the run that already applied on the other stage.
+**Next time:** before a new pipeline takes over a stack, compare each stage's last deployed commit
+with the template it will deploy, and list every IAM change the new role can't make.
