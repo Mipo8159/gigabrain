@@ -36,6 +36,13 @@ A token stored as `Bearer x` or a line-wrapped base64 key would deploy truncated
 and show only as `*****`. When a deploy script feeds parameter-store values into overrides, refuse
 values with whitespace or `"` (name the key, never the value) and pin it with a planted-value test.
 
+**And the reverse (2026-12-12):** an override naming a parameter the template doesn't declare is
+dropped silently too (SAM CLI 1.172.1 `deploy_context.merge_parameters` iterates only the
+template's own parameters). Removing a template parameter while the pipeline config still passes
+it deploys fine and still fetches the secret for nothing, and no test notices. When removing
+a parameter, change the template and the pipeline entry in one commit, and keep a test that
+fails if passed args aren't a subset of declared parameters (it failed first on the leftover pair).
+
 **Signal:** a migration where secrets/config came in through a deploy CLI flag (`-e`, `--env`)
 and now come through IaC parameters; a 401/403 after a switch with "the same" secret.
 **Next time:** read the legacy parser in the same step as the parity tests.

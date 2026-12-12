@@ -444,3 +444,8 @@ The goal is to *see* your own patterns change over the months.
 - **Before:** "if bamboo check confirmed, let us check what archieval ticket doing for async tasks"
 - **After:** "Check the nightly job ran from its new trigger (invocations ≥ 1, errors, duration vs timeout; CloudWatch read-only), then read the archive ticket and the repo (status, assignee, archived flag, live deploy workflow). Done when: one table, plus whether the ticket's own conditions are met. No Jira writes; I send any message."
 - **Why:** the gate's question batch was rejected because Giga's real question ("how did the last run go?") wasn't in the prompt. Naming the metric and asking "are its conditions met" would also have caught the ticket's "wait for the weekly run" gate before a draft said "clear to go".
+
+### 2026-12-12 — "go ahead, make the changes"
+- **Before:** "go ahead, make the changes. follow the plan, which should prioritize safety of our removal, only those which were not used, should be gone. and also adhering to the ask which came from the reviewer"
+- **After:** "Build the plan in plans/<ticket>/remove-unused.md. Done when: tests/typecheck/lint green incl. the sibling services, both guards red-first, template diff = only the listed removals, offline changeset = the expected list. Local commit only; I OK the push."
+- **Why:** the intent ("only the unused ones, safety first") was right and the plan file already held the done-line; pointing at it ("done = the plan's Done-when") makes the prompt checkable in one line instead of re-stating values.

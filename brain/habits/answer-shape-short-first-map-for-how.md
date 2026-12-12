@@ -57,3 +57,9 @@ its link and status in one line, then offer the map. 2026-12-01: "show me the in
 2026-12-08: "this is too much to read for me, while I am working on parallel on other tasks.
 keep it simple" after a 5-step plan. When Giga is multitasking, a status/next-step answer is a
 ≤5-row table or ≤5 lines with the one action first; the rest waits for "details".
+
+2026-12-11/12: three asks in one session to make a decision reply plainer ("simplify and
+shorten the verdict", "simplify this reply", "explain each four, in simple explanational
+details"), each after a reply that put options, costs and jargon (changeset, Retain, href) in
+the first pass. When Giga must choose between options, write each option as "what it is →
+what happens → why it's fine → the alternative", in plain words, from the first reply.
