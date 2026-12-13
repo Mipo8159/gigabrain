@@ -1,11 +1,13 @@
 ---
 name: bash-tool-runs-zsh
-description: "On Giga's Mac the Bash tool runs zsh: an unquoted $VAR holding a list is ONE word (no splitting), and an unquoted glob that matches nothing aborts with 'no matches found' (grep --include=*.ts, set -- $x). Write literal lists in for-loops and quote every glob."
+description: "The Bash tool runs zsh on Giga's Mac but bash on the Linux work machine (2026-12-13), so write shell that works in both. zsh traps: an unquoted $VAR holding a list is ONE word (no splitting), and an unquoted glob that matches nothing aborts with 'no matches found' (grep --include=*.ts, set -- $x). Write literal lists in for-loops and quote every glob."
 metadata:
   type: feedback
 ---
 
-**In short:** write shell for zsh, not bash. `for r in $R` loops once over the
+**Not always zsh (2026-12-13):** on the Linux work machine the tool ran **bash**; a zsh-only `${=E}` split failed with `bad substitution` and the step had to be redone. Check `echo $0` once on a new machine, and prefer syntax that works in both shells: quoted globs, literal lists, no `${=V}`, no `(N)` qualifiers.
+
+**In short:** write shell that survives zsh. `for r in $R` loops once over the
 whole string; `--include=*.ts` and `ls dir/CLAUDE*.md` die before the command
 runs if the glob has no match in cwd.
 

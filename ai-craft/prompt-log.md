@@ -488,3 +488,8 @@ The goal is to *see* your own patterns change over the months.
 - **Before:** "check /api/v1/my-channel, the front is saying that the views are not comming" (asked four times in different forms over the session)
 - **After:** "Frontend says `viewsCount` is missing from GET /my-channel on staging. Here's their raw response: <json>. Done when: the field's path in that JSON is named, or the cause (env / array / falsy 0) is shown with the deployed commit."
 - **Why:** the code and data were fine every time. Without the raw response and the environment, each round re-proved the backend and the report stayed open.
+
+## 2026-12-13 · mechanism named instead of the goal
+- **Before:** "I need an upload mechanism that … uploads the content in chunks … index file … presigned URLs … my devops linked hls.js. analyze everything and come up with a solid and bulletproof plan" (the real goal, "the player pre-caches some chunks to pre-play", came two prompts later)
+- **After:** "Goal: the next video in the feed starts instantly on mobile and in admin. My guess at how: chunked storage + an index (devops suggests HLS / hls.js). Check that guess against what the RN players and our stack can do, then plan. Done when: each step has a proof and the riskiest assumption is tested first."
+- **Why:** the plan was built around the named mechanism (upload chunking + signed URLs), so the decisive constraint (no RN player disk-caches HLS on iOS, so pre-play means pre-buffering) surfaced late and the plan was rewritten. Goal first lets the analysis pick the mechanism.

@@ -59,7 +59,7 @@ fit, an old one has to earn its place or leave.
 - **Plan before changing several files.** Enter plan mode (or show the plan)
   before the first edit, then build.
 - **Check versions against live docs** (context7 or the web), not memory.
-- **The Bash tool runs zsh.** Quote every glob (`--include='*.ts'`), use literal
+- **The Bash tool runs zsh on the Mac, bash on Linux:** write shell for both. Quote every glob (`--include='*.ts'`), use literal
   lists in loops, and never start a word with `=` (`echo '---'`, not `echo ==`).
   Details: `brain/patterns/bash-tool-runs-zsh.md`.
 - **Second pass before handover.** If a diff is over ~100 lines, or touches
