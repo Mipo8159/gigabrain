@@ -1,0 +1,30 @@
+---
+name: steps-for-giga-checked-against-live-source
+description: "Before telling Giga to do something by hand (move a ticket, click a UI path, run a file), check it against the live source: the tracker state, the component that renders the screen, the file on disk. 3 wrong hand-offs in one session, 2026-12-13/14."
+metadata:
+  type: feedback
+---
+
+**Rule:** a "you do X" step is a claim about the world. Check it with one
+read before writing it: the ticket's live status and board type, the UI
+component's labels and tabs, the file's content.
+
+**Why:** 2026-12-13/14, work repo, one session, three wrong steps for Giga:
+- "Move the ticket into the current sprint": the board is Kanban with no
+  sprints; a leftover sprint field from an old project misled Claude. Giga
+  corrected it with a board screenshot.
+- "Move the ticket to In Review": an automation had already moved it when
+  the PR opened. One issue read showed it.
+- "Pick the URL tab, paste the address": that tab only lists existing
+  builds; adding lives under another tab. Claude wrote the path from labels
+  remembered earlier, not from the component tree. Giga hit an empty list.
+Each cost Giga a round trip and a little trust in the next step.
+
+**How to apply:** tracker chore → read the issue (status, board, automation
+hints) first. UI walkthrough → grep the component's message file and tabs for
+the exact labels and which tab holds the action. File to run → `cat` it.
+If the check isn't possible, say "unchecked" on that step.
+
+**Signal:** about to write "move", "click", "open", "run this file" for Giga.
+**Next time:** one read per step, then write the step with the real label.
+Related: [[sql-handed-to-a-human-to-run]], [[outward-claims-carry-their-proof]].
