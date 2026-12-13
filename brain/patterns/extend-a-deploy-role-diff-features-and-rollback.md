@@ -72,4 +72,26 @@ resource kind) showed the ask was mostly "same pattern, new name".
 **Next time:** before sending a role ask, run the CloudTrail + simulator check on the last
 successful deploy of that stack, and read the audit's exclusion list line by line.
 
+**Fourth case, 2026-12-13 (same root cause, a removal rewrote a role):** a reviewer-asked
+cleanup removed two functions. An API role's invoke policy listed every function by
+`!GetAtt`, so the changeset also held `Modify` on that role (`Static DirectModification`).
+The CI deploy role is read-only on roles by design; execute failed on `iam:PutRolePolicy`,
+and rollback then stuck (UPDATE_ROLLBACK_FAILED) because the human unsticking it lacked a
+log-subscription write. Claude had read the changeset and called it safe without checking
+writes against the deployer. Claude's first fix, granting `PutRolePolicy` to the deployer,
+was an account-admin escalation (put `Action:*` on a passable role); a PR bot blocked it.
+- Before approving any deploy, take each `Static DirectModification` in the changeset and
+  check the deployer may write it. A role/policy line means "owners first", never "widen CI".
+- Scope a stack's own role by name prefix (`function:<stack>-*`), so adding or removing a
+  function never touches IAM; the owners apply that edit once to the live stack.
+- Hand owners a prepared change set (built from `get-template`, every other line asserted
+  unchanged, never executed by you) to execute. Executing it deletes every other change set
+  on the stack, so a waiting CI changeset must be rerun after.
+- Unsticking: verify each failed resource's live state equals the old template, then
+  `continue-update-rollback --resources-to-skip` only those.
+
+**Signal:** a changeset that lists a role or policy, or "just remove the unused ones".
+**Next time:** grep the template for per-resource ARNs in IAM policies before removing
+resources, and check deployer write access per `Static` row before calling a deploy safe.
+
 Related: [[prove-a-permission-revoke-by-diffing-effective-access]], [[map-each-step-to-playbook-and-precedent-first]], [[a-test-must-be-able-to-fail]].
