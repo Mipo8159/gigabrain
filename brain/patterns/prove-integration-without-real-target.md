@@ -51,3 +51,12 @@ offline validation.
    bundle once per handler shape (GET no body, JSON POST, scheduled event, authorizer),
    assert injected deps are defined, and build+run the newer version before writing
    any version ceiling.
+
+**Device-only flows (2026-12-14):** to prove a server-built mobile install
+manifest with no phone, upload a synthetic artifact that holds only what the
+server parses (an app archive zipped with just its metadata plist), through
+the real UI, so the server runs end to end. Then fetch the install link's
+manifest and lint it with the platform's own parser (`plutil -lint`, read the
+title back). Name the file after the hostile test value when the upload takes
+its name from the file name. Report "device install not run" as its own gap.
+

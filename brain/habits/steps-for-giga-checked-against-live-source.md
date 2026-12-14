@@ -20,10 +20,21 @@ component's labels and tabs, the file's content.
   remembered earlier, not from the component tree. Giga hit an empty list.
 Each cost Giga a round trip and a little trust in the next step.
 
+Repeat, 2026-12-14 (same workspace, a mobile-install check by hand): Claude
+guessed which response field held the install link (took a "web page" link
+field for the manifest link) and read a 403 from a hand-pasted token as "no
+access to that collection". About 8 round trips and "why is this taking so
+long? should have been clicks away". Reading the client hook that builds the
+download (one grep) showed the real field, that it is fetched only on a click,
+and that the account had access all along: 3 more steps, done.
+
 **How to apply:** tracker chore → read the issue (status, board, automation
 hints) first. UI walkthrough → grep the component's message file and tabs for
 the exact labels and which tab holds the action. File to run → `cat` it.
-If the check isn't possible, say "unchecked" on that step.
+DevTools/API walkthrough → find in the client code which request and field
+the UI itself uses, and what triggers it, before naming a field. A 403 from a
+token Giga pasted by hand proves nothing about access until the UI's own
+session is tried. If the check isn't possible, say "unchecked" on that step.
 
 **Signal:** about to write "move", "click", "open", "run this file" for Giga.
 **Next time:** one read per step, then write the step with the real label.

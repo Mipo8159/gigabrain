@@ -125,3 +125,5 @@ round trip. Before "click Run workflow": `git show origin/<branch>:.github/workf
 each job's `if:`, check `gh variable list` has the variables and name the exact input values.
 Also count the approvals: a changeset job that uses the environment waits for its own approval
 before the execute job's.
+- Back-to-back pushes to a PR cancel the earlier runs (concurrency cancel) before their test job uploads the coverage/scan inputs, so an external quality gate keeps showing the old analysis. Batch fixes into one push and wait for the scan before reading the gate (2026-12-14).
+
