@@ -35,6 +35,8 @@ values as "recommended" (a timeout, a schedule). Several steps later they had qu
 template encoded them. The table gets a column: decided by Giga (date) or open. An open row
 that the step encodes goes into the step's one question batch, before the edit.
 
+**Precedent questions about tracker items (2026-12-14):** asked whether a placeholder "team testing session" ticket under a migration epic had precedent, I answered twice from one team's project, done tickets only. Those were all UI-feature sessions, and I generalised from them. Giga asked "analyze in depth first". An all-projects search (160 hits, 55 real) changed the answer: migrations were covered by an owner-run smoke test or by automation, and never by the full UI-style session. Search by ticket *kind* across every project, include open and closed-without-run items, and use the `precedent` skill. Then call it precedent.
+
 **Signal:** "follow precedent", "don't invent a new wheel", a `docs/migration*.md`, or a
 step that touches a file that every earlier migration also touched.
 
