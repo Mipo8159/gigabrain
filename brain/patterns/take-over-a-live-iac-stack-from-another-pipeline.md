@@ -52,3 +52,14 @@ readiness, not earlier.
 or platform permission ask, secrets living in the old CI's settings.
 **Next time:** run steps 1–2 before drafting the ask; the ask lists only calls in the matrix;
 run steps 6–8 before asking for the prod merge.
+
+**More evidence (2026-12-14, first deploy that removes resources):** the takeover deploy
+deleted two unused functions and their log groups. CloudFormation finished the update,
+then sat in `UPDATE_COMPLETE_CLEANUP_IN_PROGRESS` while it deleted them. The shared deploy
+script read every status other than `*_COMPLETE` as failure, so the job went red on a
+deploy that had succeeded. No earlier deploy had removed anything, so the script had never
+seen that state. Fix: loop while the status matches `*_CLEANUP_IN_PROGRESS`, with the
+same attempt cap, then judge. Proven red-first with a fake `aws` (a status sequence read
+from a counter file) and a no-op `sleep` on PATH, then on the prod deploy log.
+**Next time:** if the first changeset has any Remove, check that the deploy script treats
+the cleanup phase as still running before you approve.

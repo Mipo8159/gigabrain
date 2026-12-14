@@ -97,3 +97,12 @@ staging, a shared library bump, "is it stable / ready for prod".
 first query, and write them in the reply.
 
 Related: [[line-up-incident-times-with-deploy-history]], [[outward-claims-carry-their-proof]]
+
+**Repeat (2026-12-14, low-traffic service, timed watch):** (1) The first watch script
+alerted on `Runtime.%` lines. A 14-day baseline showed every such line on the public
+function was an expected 401 from probe curls, so it would have fired on our own smoke
+test. Stopped it, excluded 401, re-armed. Baseline each alert filter's matches before
+arming it, not only the metric. (2) After 4 h, n = 1 real request (our own test). Compared
+it with the same clock window last week (3) and the weekday mix (2–23 a day), then
+reported "healthy, can't tell yet" instead of "confirmed". Gave the follow-up ticket a
+not-before date, so a full weekday of real traffic passes first.

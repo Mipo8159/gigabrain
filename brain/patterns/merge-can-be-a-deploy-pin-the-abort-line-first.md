@@ -71,3 +71,12 @@ Related: [[judge-a-deploy-against-like-for-like-baselines]], [[a-test-must-be-ab
 
 **2026-12-07, the step-6 trap a third time, and this time it cost something:** a cutover where the old schedules go off *right before* the merge (gap, not overlap). The old jobs were turned off, the merge landed 21 s later, and its run sat `pending` with 0 jobs for 8 min behind a 3-day-old run waiting on a staging approval. Nothing ran on prod for 14 min instead of ~1. The checklist item existed in this file but wasn't run. Make it a command in the switch steps, run right before the irreversible step: `gh run list --workflow <deploy> --branch main` and require 0 unfinished runs. Settle any first (approve, which is safe if prod already ran).
 
+
+**2026-12-14, the step-6 trap a fourth time:** the readiness check before the merge
+covered approvals, CI, threads and prod config, but not `gh run list --branch main`. The
+merge's run sat `pending` behind another PR's run waiting on a staging approval. Caught
+within minutes after the merge, and settled by approving (prod had already run). Then the
+merge's own run held the slot with 3 waiting staging jobs whose changesets were empty.
+They are safe to approve: with no changeset file, the execute script exits 0 before any
+cloud call. **Next time:** every "ready for prod?" answer includes the `gh run list` row,
+and every "prod deployed" answer ends with "approve the empty staging jobs now".
