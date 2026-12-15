@@ -1,0 +1,193 @@
+#!/usr/bin/env python3
+"""Self-test for the coach hook, the machine profile and install.sh's skills_off parsing.
+
+    bin/coach-selftest            # exit 0 = all pass; never touches the real inbox/ or kit/
+
+Each case runs a copy of global/hooks/coach.py inside a temp root (its own brain/, me/,
+inbox/, kit/), so signal rows and session state stay out of the repo.
+"""
+import atexit, json, os, pathlib, re, shutil, subprocess, sys, tempfile
+
+G = pathlib.Path(__file__).resolve().parents[1]
+ENV = {**os.environ, "CLAUDE_CODE_ENTRYPOINT": "cli", "CLAUDE_CODE_SESSION_ATTENDED": "1"}
+ENV.pop("GIGABRAIN_NO_SIGNALS", None)
+GATE = "please investigate why the upload handler drops files and make it work properly"
+fails = []
+
+
+def sandbox(profile=None):
+    root = pathlib.Path(tempfile.mkdtemp(prefix="coach-selftest-"))
+    atexit.register(shutil.rmtree, root, True)
+    for d in ("global/hooks", "brain", "me", "inbox", "kit"):
+        (root / d).mkdir(parents=True)
+    shutil.copy(G / "global/hooks/coach.py", root / "global/hooks/coach.py")
+    shutil.copy(G / "brain/coaching.md", root / "brain/coaching.md")
+    (root / "me/roadmap.md").write_text("**Now:** selftest milestone.\n")
+    if profile is not None:
+        (root / "kit/machine.local.json").write_text(profile)
+    return root
+
+
+def hook(root, prompt, sid="s1"):
+    r = subprocess.run([sys.executable, str(root / "global/hooks/coach.py")], text=True, capture_output=True,
+                       env=ENV, input=json.dumps({"prompt": prompt, "cwd": "/tmp", "session_id": sid}))
+    if r.returncode:
+        fails.append(f"hook exited {r.returncode}: {r.stderr.strip()[-200:]}")
+    return r.stdout
+
+
+def check(name, ok):
+    print(("ok    " if ok else "FAIL  ") + name)
+    if not ok:
+        fails.append(name)
+
+
+root = sandbox('{"skills_off": ["build-loop"], "coach": {"milestone": false}}')
+a, b = hook(root, GATE), hook(root, GATE)
+check("first prompt: full gate, focus, footer", "AskUserQuestion batch for what only" in a and "coaching focus" in a and "💡" in a)
+check("repeat: short gate that still names the procedure, no footer",
+      "AskUserQuestion batch; then run it" in b and "for what only" not in b and "💡" not in b)
+check("milestone off by profile", "selftest milestone" not in a)
+check("new session gets the full text again", "for what only" in hook(root, GATE, "s2"))
+check("visual cue fires", "visual-explainer" in hook(root, "help me visualize how the resign queue works", "s3"))
+short = "fix the flaky upload test, done when it fails"
+long = "fix " + "the upload handler and the resign queue and the storage presign path " * 4
+hook(root, "add a retry to the upload client", "s4")
+hook(root, long, "s4")   # 2026-12-16: a long rung-0 opener is blocked once; the next submit gets the cues
+check("firm no-done cue has its own kind", "Firm coaching" in hook(root, long, "s4"))
+check("no profile: milestone on (other machines unchanged)", "selftest milestone" in hook(sandbox(), GATE))
+for bad in ("[]", '{"coach": null}', '{"coach": []}', "not json"):
+    out = hook(sandbox(bad), GATE)
+    check(f"malformed profile {bad!r}: hook still injects focus", "coaching focus" in out)
+# Opener block (habit rung-gate-before-work, 2026-12-15; cut to ONE block 2026-12-16): the first
+# work-starting prompt of a session is blocked when it is rung 0 and >= 150 chars. The block suggests
+# Giga's prompt with only the missing parts as ___ blanks; whatever is sent next always passes.
+OPENER = ("please investigate the whole upload pipeline across the api and the worker, look into why some files "
+          "go missing after the presign step and sort it out for us")
+FILLED = OPENER + ". Done when 0 of 200 uploads go missing on staging, compared to last week; ask before any deploy."
+SOFT = "RUNG GATE"
+blocked = lambda out: '"decision": "block"' in out
+reason = lambda out: json.loads(out)["reason"] if blocked(out) else ""
+r = sandbox()
+o1 = reason(hook(r, OPENER, "b1"))
+check("opener rung 0 and long: blocked", "no done-line" in o1)
+check("block suggests the prompt with blanks for the missing parts",
+      "presign step" in o1 and "Done when ___" in o1 and "on ___" in o1 and "ask before ___" in o1)
+check("block says it's the only one", "One nudge only" in o1 and "rerunnable evidence" not in o1)
+check("2026-12-16: resubmit with a ___ left still passes (one block only)",
+      not blocked(o2 := hook(r, OPENER + ". Done when ___", "b1")) and SOFT in o2)
+check("after that, never blocked", not blocked(hook(r, OPENER, "b1")))
+rows = [json.loads(x) for x in (r / "inbox/signals.jsonl").read_text().splitlines()]
+check("signal rows: block + typed rung, no prompt text",
+      rows[0].get("blocked") == 1 and rows[0].get("rung") == 0 and "blocked" not in rows[1]
+      and "presign" not in json.dumps(rows))
+check("signal rows: rewrite rung logged on the resubmit", "self_rewrite_rung" in rows[1])
+o = reason(hook(r, OPENER, "c1"))
+check("filled resubmit passes", not blocked(hook(r, FILLED, "c1")) and o)
+check("unchanged resubmit passes", not blocked(hook(r, OPENER, "c2")) if reason(hook(r, OPENER, "c2")) else False)
+check("short opener: not blocked", not blocked(hook(r, GATE, "b2")))
+check("skip gate opener: not blocked", not blocked(hook(r, OPENER + " skip gate", "b3")))
+check("opener with a checkable done-line: not blocked", not blocked(hook(r, FILLED, "b4")))
+hook(r, "check the upload test, done when it passes 3 runs in a row locally", "b5")
+check("rung-0 prompt after the opener: soft gate only", not blocked(o := hook(r, OPENER, "b5")) and SOFT in o)
+check("no session id: not blocked", not blocked(hook(r, OPENER, "")))
+check("profile block_opener false: not blocked", not blocked(hook(sandbox('{"coach": {"block_opener": false}}'), OPENER, "b7")))
+
+# 2026-12-16 (Giga: "make simple questions possible"): a question is never blocked, even one that
+# reads like work, and it doesn't use up the opener.
+QUESTIONS = ["why does the upload pipeline lose files after the presign step when the worker restarts, "
+             "and what would you look into first?",
+             "can you investigate the whole upload pipeline across the api and the worker and tell me why some "
+             "files go missing after the presign step?",
+             "summarize what the upload pipeline across the api and the worker does after the presign step and "
+             "where files could go missing, in simple words",
+             "help me understand the whole upload pipeline across the api and the worker and why some files go "
+             "missing after the presign step for us"]
+for i, q in enumerate(QUESTIONS):
+    check(f"question {i + 1} as opener: not blocked", not blocked(hook(r, q, f"q{i}")))
+check("a question doesn't use up the opener", blocked(hook(r, OPENER, "q0")))
+
+# Review 2026-12-15: whatever follows a block, the gate ends, and a later, unrelated prompt is
+# never taken for the resubmit.
+r = sandbox()
+hook(r, OPENER, "e1"); hook(r, "skip gate", "e1")
+check("bare 'skip gate' after a block ends the gate", not blocked(hook(r, OPENER, "e1")))
+hook(r, OPENER, "e2"); hook(r, "why was that blocked?", "e2")
+check("a question after a block ends the gate", not blocked(hook(r, OPENER, "e2")))
+(r / "inbox/.coach-gate.json").write_text(json.dumps({"e3": True, "e4": "x", "e5": 99}))
+for sid in ("e3", "e4", "e5"):
+    n = sum(blocked(hook(r, OPENER, sid)) for _ in range(4))
+    check(f"malformed gate state for {sid}: at most 1 block", n <= 1)
+rows = [json.loads(x) for x in (r / "inbox/signals.jsonl").read_text().splitlines()]
+check("signal flags: opener on the first work prompt, skipped on 'skip gate'",
+      rows[0].get("opener") is True and rows[1].get("skipped") is True and "opener" not in rows[2])
+
+# 2026-12-16: separator lines in a paste are not ___ blanks (they hid "Done when ___" from the suggestion).
+import importlib.util
+cspec = importlib.util.spec_from_file_location("coach", G / "global/hooks/coach.py")
+co = importlib.util.module_from_spec(cspec); cspec.loader.exec_module(co)
+check("blank: a ___ in a sentence", co.BLANK.search("done when ___ passes"))
+for sep in ("log:\n________________\nline", "text\n___\nmore", "| ____ | ____ |", "x " + "_" * 20 + " y"):
+    check(f"blank: separator {sep[:12]!r} is not one", not co.BLANK.search(sep))
+check("suggestion keeps 'Done when ___' despite a pasted separator",
+      "Done when ___" in co.suggestion("fix the upload worker\n____________\nerror at line 3"))
+
+# 2026-12-16: bin/baseline's rung share skips blocked rows (the re-sent prompt is graded again).
+from importlib.machinery import SourceFileLoader
+bspec = importlib.util.spec_from_loader("baseline", SourceFileLoader("baseline", str(G / "bin/baseline")))
+bl = importlib.util.module_from_spec(bspec); bspec.loader.exec_module(bl)
+st = bl.signal_stats([{"rung": 0, "blocked": 1}, {"rung": 2, "self_rewrite_rung": 2}, {"rung": 1}])
+check("baseline: blocked rows left out of the rung share", st["rungs"] == {1: 1, 2: 1})
+
+# Status-line coach score (2026-12-15): exact numbers from fixture rows, never a crash.
+import importlib.util, datetime, time
+spec = importlib.util.spec_from_file_location("statusline", G / "global/statusline.py")
+sl = importlib.util.module_from_spec(spec); spec.loader.exec_module(sl)
+D = datetime.date(2026, 12, 15)
+fx = pathlib.Path(tempfile.mkdtemp()) / "signals.jsonl"
+atexit.register(shutil.rmtree, fx.parent, True)
+Y, T, OLD = "2026-12-14T10:00:00", "2026-12-15T09:00:00", "2026-12-11T09:00:00"
+fx.write_text("\n".join([
+    json.dumps({"t": Y, "opener": True, "blocked": 1, "rung": 0}),
+    json.dumps({"t": Y, "blocked": 2, "rung": 0, "self_rewrite_rung": 0}),
+    json.dumps({"t": Y, "rung": 2, "self_rewrite_rung": 2}),
+    json.dumps({"t": Y, "opener": True, "rung": 1}),
+    json.dumps({"t": Y, "rung": 2}),
+    json.dumps({"t": Y, "opener": True, "skipped": True}),
+    "not json", json.dumps({"t": 5}), json.dumps([1]),
+    json.dumps({"t": OLD, "opener": True, "rung": 3}),
+    json.dumps({"t": T, "opener": True, "rung": 2}),
+]) + "\n")
+got = sl.coach_score(fx, D)
+check(f"score exact: {got!r}", got == "coach yday: rung 0.0→2.0, r2+ 67%, 3 open/1 blk/1 skip · today: r2+ 100%, 1 open/0 blk/0 skip")
+fx.write_text(json.dumps({"t": Y, "rung": 0}) + "\n")
+check("score: no today rows shows a dash", sl.coach_score(fx, D).endswith("today: –"))
+fx.write_text("")
+check("score: empty log shows nothing", sl.coach_score(fx, D) == "")
+check("score: missing log shows nothing", sl.coach_score(fx.parent / "none.jsonl", D) == "")
+t0 = time.perf_counter()
+for _ in range(20):
+    sl.coach_score()
+ms = (time.perf_counter() - t0) / 20 * 1000
+check(f"score on the real log under 50 ms ({ms:.1f} ms)", ms < 50)
+
+r = sandbox('{"coach": {"milestone": false}}')
+(r / "inbox/.coach-cues.json").write_text("[]")
+check("malformed cue state: hook recovers", "coaching focus" in hook(r, GATE))
+state = json.loads((r / "inbox/.coach-cues.json").read_text())
+check("cue state rewritten as a dict", isinstance(state, dict) and "s1" in state)
+
+# install.sh: the OFF= parser must never abort the script, whatever the profile holds
+src = (G / "bin/install.sh").read_text()
+m = re.search(r"OFF=\" \$\(python3 -c '(.*?)' \"\$G/kit/machine.local.json\"", src, re.S)
+check("install.sh OFF parser found", bool(m))
+if m:
+    for prof, want in (('{"skills_off": ["build-loop"]}', "build-loop"), ("[]", ""), ('{"skills_off": null}', ""),
+                       ('{"skills_off": [1, "x"]}', "x"), ('{"skills_off": "build"}', ""), ("not json", "")):
+        f = pathlib.Path(tempfile.mkstemp()[1]); f.write_text(prof)
+        atexit.register(f.unlink)
+        r2 = subprocess.run(["python3", "-c", m.group(1), str(f)], text=True, capture_output=True)
+        check(f"install.sh profile {prof!r} -> {want!r}", r2.returncode == 0 and r2.stdout.strip() == want)
+
+print(f"\n{len(fails)} failed" if fails else "\nall passed")
+sys.exit(1 if fails else 0)

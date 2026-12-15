@@ -25,6 +25,9 @@ FOCUS = ROOT / "brain" / "coaching.md"
 ROADMAP = ROOT / "me" / "roadmap.md"
 SIGNALS = ROOT / "inbox" / "signals.jsonl"
 SEEN = ROOT / "inbox" / ".coach-sessions"   # sessions that already got the focus once
+CUES_SEEN = ROOT / "inbox" / ".coach-cues.json"   # {session: [cue kinds already shown in full]}
+GATE_STATE = ROOT / "inbox" / ".coach-gate.json"   # {session: 1 | 2 (blocks so far) | "opened"} for the opener block
+PROFILE = ROOT / "kit" / "machine.local.json"   # per-machine profile (gitignored)
 
 BUILD = re.compile(r"\b(add|create|implement|build|make|fix|update|refactor|change|extend|remove|migrate|write)\b", re.I)
 DONE = re.compile(r"done when|should (return|respond|show|fail|pass)|expect|verify|prove|test|curl|criteria|so that|must (return|fail|pass)", re.I)
@@ -135,8 +138,129 @@ def milestone():
     return ""
 
 
+def profile():
+    """kit/machine.local.json as a dict; anything missing or malformed means defaults."""
+    try:
+        v = json.loads(PROFILE.read_text())
+    except (OSError, ValueError):
+        return {}
+    return v if isinstance(v, dict) else {}
+
+
+def milestone_on():
+    c = profile().get("coach")
+    return not (isinstance(c, dict) and c.get("milestone") is False)
+
+
+def block_opener_on():
+    c = profile().get("coach")
+    return not (isinstance(c, dict) and c.get("block_opener") is False)
+
+
+# Opener block (habit rung-gate-before-work; Giga chose it 2026-12-15 after a review of a
+# hook-side auto-rewriter: that would do the rewriting *for* him, and 0 of 472 gated prompts
+# reached rung 3). Only the first work-starting prompt of a session, rung 0 and >= 150 chars.
+# The block suggests his prompt with only the missing parts as ___ blanks (no model call: zero
+# latency, nothing leaves the session); he fills them in. A resubmit that still has no done-line
+# or leaves a ___ is blocked once more, listing only what's still missing. The third submit
+# always passes, and so does "skip gate". Claude's full, repo-aware rewrite stays in the soft gate.
+OPENER_MIN_LEN = 150
+MAX_BLOCKS = 1   # 2026-12-16: one nudge per session, then anything passes (Giga: no rewrite loops)
+ASKS = re.compile(r"\?|^\s*(summari[sz]e|recap|help me understand|walk me through)\b", re.I)
+# A fill-in blank: a short ___ run inside a line of text. 2026-12-16: separator lines (a ____ row in a
+# pasted log, a markdown ___ rule) and long runs are not blanks.
+_BLANK_RUN = re.compile(r"(?<!_)_{3,8}(?!_)")
+
+
+class _Blank:
+    @staticmethod
+    def search(p):
+        return any(_BLANK_RUN.search(line) and line.strip("_-=*#|+ \t") for line in p.splitlines())
+
+
+BLANK = _Blank()
+
+
+def suggestion(p):
+    """Giga's prompt plus a ___ blank for each rung-2 part it lacks (done-line, env/baseline, boundary)."""
+    # A block needs rung 0 (no done-line) or a ___ left: a vague done-line is rung 1 and never
+    # reaches here, so making it checkable is left to Claude's soft gate.
+    parts = []
+    if not BLANK.search(p) and not DONE.search(p):   # his own ___ is already the slot to fill
+        parts.append("Done when ___ (a check a script could run: a number, a test, a query)")
+    if not ENVIRON.search(p):
+        parts.append("on ___ (staging / prod / local), compared to ___ (baseline)")
+    if not BOUNDARY.search(p):
+        parts.append("ask before ___ (deploy, push, delete…)")
+    return p.rstrip(" .") + ". " + "; ".join(parts) + "." if parts else p
+
+
+def opener_gate(sid, p, flags):
+    """Block number (1 or 2) when this prompt should be blocked, else 0. Updates GATE_STATE and signal flags
+    (opener, blocked, skipped, self_rewrite_rung: no text) that the status-line score reads."""
+    if not sid or os.environ.get("GIGABRAIN_NO_SIGNALS"):
+        return 0
+    try:
+        state = json.loads(GATE_STATE.read_text()) if GATE_STATE.exists() else {}
+    except (OSError, ValueError):
+        state = {}
+    if not isinstance(state, dict):
+        state = {}
+    was = state.get(sid)
+    after_block = isinstance(was, int) and not isinstance(was, bool) and 1 <= was <= MAX_BLOCKS
+    if was == "opened" or (not flags.get("work") and not after_block):
+        return 0
+    skip = bool(SKIP_GATE.search(p))
+    if skip:
+        flags["skipped"] = True
+    if after_block and not flags.get("work"):
+        # 2026-12-15 (review): a bare "skip gate" or a question after a block ends the gate, so
+        # a later, unrelated prompt is never taken for the resubmit and blocked as "2 of 2".
+        block = 0
+    elif after_block:                              # the resubmit after a block
+        if "rung" in flags:
+            flags["self_rewrite_rung"] = flags["rung"]
+        again = (not skip and was < MAX_BLOCKS and block_opener_on()
+                 and (flags.get("rung") == 0 or bool(BLANK.search(p))))
+        block = was + 1 if again else 0
+    elif ASKS.search(p) or ASKING.match(p):
+        # 2026-12-16: a question is never blocked and doesn't use up the opener (Giga: "make simple questions possible").
+        return 0
+    else:                                          # the session's first work prompt
+        flags["opener"] = True
+        block = 1 if (not skip and flags.get("rung") == 0 and len(p) >= OPENER_MIN_LEN and block_opener_on()) else 0
+    state.pop(sid, None)
+    state[sid] = block if block else "opened"      # newest last, so the trim below keeps it
+    # Two sessions writing in the same instant can lose one entry (a third block at worst); prompts
+    # are typed by a human, so no lock (review 2026-12-15: not reproducible with 64 parallel writers).
+    try:
+        tmp = GATE_STATE.with_name(f"{GATE_STATE.name}.{os.getpid()}")
+        tmp.write_text(json.dumps(dict(list(state.items())[-200:])))
+        os.replace(tmp, GATE_STATE)
+    except OSError:
+        return 0   # can't remember the block, so don't block: it could never let a resubmit through
+    if block:
+        flags["blocked"] = block
+    return block
+
+
+def block_reason(p, n):
+    _, missing = rung_gate(p)
+    rung3 = ("rerunnable evidence", "split across agents", "fixed output shape")   # beyond this block's target
+    missing = [m for m in missing if m not in rung3]
+    if BLANK.search(p):
+        missing.insert(0, "a ___ blank is still empty")
+    return ("[gigabrain coach] Opener gate: this session's first work prompt is rung 0 as typed. "
+            "One nudge only: whatever you send next runs.\n"
+            f"Missing: {'; '.join(missing[:4])}.\n"
+            "Suggested version: copy it, fill the ___ blanks, resubmit (or resend as is):\n\n"
+            + suggestion(p))
+
+
 def cues(p, cwd=""):
+    """([(kind, full text, short text)], flags). A cue already shown in full this session repeats as its short text."""
     out, flags = [], {}
+    add = lambda kind, full, short=None: out.append((kind, full, short or full))
     question = bool(ASKING.match(p)) or (p.rstrip().endswith("?") and not REQUEST.search(p))
     building = bool(BUILD.search(p)) and not question and not TERMINAL_PASTE.search(p)
     flags["build"] = building
@@ -145,57 +269,66 @@ def cues(p, cwd=""):
         flags["no_done"] = True
         if len(p) > 200:
             # Firm coaching (agreed 2026-10-05): a substantial build without a done-line gets asked, not guessed.
-            out.append("Substantial build with no done-criterion. Firm coaching: put 'done when / env / access' into "
+            add("no_done_firm", "Substantial build with no done-criterion. Firm coaching: put 'done when / env / access' into "
                        "your one up-front question batch (offer your proposed proof as the recommended option) before "
-                       "building. One question, no lecture.")
+                       "building. One question, no lecture.",
+                "No done-criterion again: name your proof in the one question batch before building.")
         else:
-            out.append("Build/change request with no done-criterion. Before starting, state how you will prove it's done; "
-                       "tip: add 'Done when: <observable result>'.")
+            add("no_done", "Build/change request with no done-criterion. Before starting, state how you will prove it's done; "
+                       "tip: add 'Done when: <observable result>'.",
+                "No done-criterion again: state how you will prove it's done before starting.")
     if broken and not EXPECTED.search(p):
         flags["debug_no_hypothesis"] = True
-        out.append("Bug report without expected/actual/hypothesis. Follow debug-protocol (reproduce first); "
-                   "tip: 'Expected X, got Y, changed since Z, I suspect W'.")
+        add("debug_no_hypothesis", "Bug report without expected/actual/hypothesis. Follow debug-protocol (reproduce first); "
+                   "tip: 'Expected X, got Y, changed since Z, I suspect W'.",
+            "Bug report again without expected/actual: reproduce first (debug-protocol).")
     working = (building or bool(WORK.search(p))) and not question and not TERMINAL_PASTE.search(p) and len(p) >= 40
+    flags["work"] = working
     if working and not SKIP_GATE.search(p):
         rung, missing = rung_gate(p)
         flags["rung"] = rung
         if missing:
             flags["gate"] = True
-            out.append(f"RUNG GATE (habit rung-gate-before-work): estimated rung {rung}; missing: {'; '.join(missing[:4])}. "
+            add("gate", f"RUNG GATE (habit rung-gate-before-work): estimated rung {rung}; missing: {'; '.join(missing[:4])}. "
                        "BEFORE any tool call: (1) one line 'Rung N → N+1' naming the gaps; (2) the prompt rewritten one "
                        "rung higher as a quote block, your defaults marked (proposed); (3) ONE AskUserQuestion batch for "
                        "what only Giga can decide (thresholds, baseline, boundary, env), proposed default first. Run the "
                        "upgraded prompt only after Giga confirms; this is the single up-front interview, not an extra round. "
-                       "If the estimate is wrong and the prompt already meets the next rung, say 'rung N ✓' and proceed.")
+                       "If the estimate is wrong and the prompt already meets the next rung, say 'rung N ✓' and proceed.",
+                f"RUNG GATE: estimated rung {rung}; missing: {'; '.join(missing[:4])}. Before any tool call: a 'Rung N → N+1' "
+                "line, the prompt rewritten one rung higher, ONE AskUserQuestion batch; then run it.")
     items = len(LIST_ITEM.findall(p)) + len(ALSO.findall(p))
     if building and items >= 3:
         flags["multi_task"] = True
-        out.append(f"~{items} separable parts. Use subagents for independent research/review yourself; for an "
-                   f"independent code change suggest a parallel session, {worktree_hint(cwd)}. Say which, in one line, before starting.")
+        add("multi_task", f"~{items} separable parts. Use subagents for independent research/review yourself; for an "
+                   f"independent code change suggest a parallel session, {worktree_hint(cwd)}. Say which, in one line, before starting.",
+            f"~{items} separable parts again: say the subagent/worktree split in one line before starting.")
     if RESEARCH.search(p) and (not building or "?" in p):
         flags["research"] = True
-        out.append("Research/comparison question. Delegate to the `researcher` agent (live, cited sources) "
-                   "instead of answering from training memory.")
+        add("research", "Research/comparison question. Delegate to the `researcher` agent (live, cited sources) "
+                   "instead of answering from training memory.",
+            "Research question again: delegate to `researcher` (live, cited).")
     if VISUAL.search(p):
         # 2026-10-29: Giga is a visual learner and asked for diagrams on these words. "Load", not "offer"
         # (an "offer /X" cue turned a skill into a reminder: scope-skills-with-local-plugins).
         flags["visual"] = True
-        out.append("Giga wants to grasp this visually. Load the `visual-explainer` skill (or `teach` for a whole "
+        add("visual", "Giga wants to grasp this visually. Load the `visual-explainer` skill (or `teach` for a whole "
                    "subject) and answer diagram-first: one simple diagram of the mechanism, then 3-6 numbered steps; "
-                   "a small stepper/animation when order or flow matters. Habit: visual-learner-diagram-first.")
+                   "a small stepper/animation when order or flow matters. Habit: visual-learner-diagram-first.",
+            "Visual again: load `visual-explainer` (or `teach`), diagram first, then 3-6 steps.")
     if building and len(p) > 600:
         flags["big_spec"] = True
-        out.append("Large spec. Propose a short plan (or suggest plan mode) and get one OK before writing code.")
+        add("big_spec", "Large spec. Propose a short plan (or suggest plan mode) and get one OK before writing code.")
     if STATUS.search(p.strip()):
         flags["asks_status"] = True
-        out.append("Giga is asking whether it's done/working. Answer with PROOF (command + output, test result), not "
+        add("asks_status", "Giga is asking whether it's done/working. Answer with PROOF (command + output, test result), not "
                    "assurance; tip: next time put 'Done when: …' in the original request.")
     elif len(p) < 25 and SHORT_COMMAND.search(p) and not TRIVIAL.match(p.strip()):
         flags["vague"] = True
-        out.append("Very short prompt. If scope is ambiguous, ask ONE batched question rather than guessing.")
+        add("vague", "Very short prompt. If scope is ambiguous, ask ONE batched question rather than guessing.")
     if WRAPUP.search(p) and len(p) < 80 and not p.rstrip().endswith("?"):
         flags["wrapup"] = True
-        out.append("Giga seems to be wrapping up. If /retro hasn't run yet, load the `retro` skill now and run it "
+        add("wrapup", "Giga seems to be wrapping up. If /retro hasn't run yet, load the `retro` skill now and run it "
                    "(commit and push are pre-approved; it finds missed sessions itself). Don't just offer it.")
     return out, flags
 
@@ -233,6 +366,8 @@ def main():
     if p.startswith(MACHINE_PREFIXES) or any(m in head for m in MACHINE_MARKERS):
         return
     out, flags = cues(p, data.get("cwd", ""))
+    sid = data.get("session_id", "")
+    block = opener_gate(sid, p, flags)
 
     try:
         if os.environ.get("GIGABRAIN_NO_SIGNALS"):
@@ -244,9 +379,11 @@ def main():
                                 "len": len(p), **flags}) + "\n")
     except OSError:
         pass
+    if block:
+        print(json.dumps({"decision": "block", "reason": block_reason(p, block)}))
+        return
 
     focus = compact(FOCUS.read_text().strip()) if FOCUS.exists() else ""
-    sid = data.get("session_id", "")
     first = False
     if sid and not os.environ.get("GIGABRAIN_NO_SIGNALS"):
         try:
@@ -260,20 +397,44 @@ def main():
         focus = ""   # 2026-10-19: once per session; 26% of prompts re-injected ~330 tok of focus
     if not out and not focus:
         return
+    # 2026-11-19: a replay of 30 days of work-repo prompts injected ~1.5k tok/session, mostly the same
+    # gate/footer text repeated. A cue kind shown in full once per session repeats as its short form.
+    shown = set()
+    state = {}
+    if sid and not os.environ.get("GIGABRAIN_NO_SIGNALS"):
+        try:
+            state = json.loads(CUES_SEEN.read_text()) if CUES_SEEN.exists() else {}
+        except (OSError, ValueError):
+            state = {}
+        if not isinstance(state, dict):
+            state = {}
+        v = state.get(sid, [])
+        shown = set(v) if isinstance(v, list) else set()
     lines = ["[gigabrain coach] Hidden context, don't quote it."]
     if out:
         lines.append("Cues for this prompt:")
-        lines += [f"- {c}" for c in out]
+        lines += [f"- {short if kind in shown else full}" for kind, full, short in out]
+    footer = "_footer" not in shown
+    if sid and not os.environ.get("GIGABRAIN_NO_SIGNALS"):
+        state.pop(sid, None)
+        state[sid] = sorted(shown | {k for k, _, _ in out} | {"_footer"})
+        try:
+            tmp = CUES_SEEN.with_name(f"{CUES_SEEN.name}.{os.getpid()}")
+            tmp.write_text(json.dumps(dict(list(state.items())[-200:])))
+            os.replace(tmp, CUES_SEEN)   # atomic: a parallel session never reads a half-written file
+        except OSError:
+            pass
     if focus:
         lines.append("Giga's current coaching focus (from brain/coaching.md):")
         lines.append(focus)
-        now = milestone()
+        now = milestone() if milestone_on() else ""
         if now:
             lines.append(f"Roadmap milestone (me/roadmap.md): {now} If this session can advance it, say so in one line; "
                          "don't hijack an unrelated task.")
-    lines.append("Act on real cues (plan, agent, worktree, proof) as part of the work. If one would have "
-                 "materially improved the prompt or workflow, end the reply with exactly one line: "
-                 "'💡 <tip with a short example>'. Skip it when the prompt was already good. Never lecture.")
+    if footer:
+        lines.append("Act on real cues (plan, agent, worktree, proof) as part of the work. If one would have "
+                     "materially improved the prompt or workflow, end the reply with exactly one line: "
+                     "'💡 <tip with a short example>'. Skip it when the prompt was already good. Never lecture.")
     print("\n".join(lines))
 
 

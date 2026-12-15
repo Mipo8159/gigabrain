@@ -1,0 +1,411 @@
+#!/usr/bin/env python3
+"""Rerunnable monthly baseline of how Giga uses Claude Code.
+
+    bin/baseline [--days 30] [--end YYYY-MM-DD] [--out me/baseline-YYYY-MM.md] [--json]
+
+Window: sessions/prompts dated in [end - days, end), end exclusive (default end =
+today). Same flags on the same disk give the same file, so next month's rerun
+(`bin/baseline --end <next end>`) is directly comparable.
+
+Reuses, never reimplements:
+  bin/usage-report --days N --end E --json   sessions, peak context, hook bytes,
+                                             skills, agents, MCP servers, retro
+  bin/signals-report.py from_file/from_history  coach cues: live log and a replay
+                                             of ~/.claude/history.jsonl through
+                                             the *current* global/hooks/coach.py
+  usage-report scan()                        /retro check per sessions.jsonl row
+Plus its own parsing of me/scorecard.md session rows and inbox/sessions.jsonl.
+
+Leak rules (the output is pushed): every project other than gigabrain / labs is
+"work repo"; skill, agent and MCP names outside an allowlist collapse to
+"other"; no prompt text or tool input is read beyond what usage-report reads.
+A guard refuses to write if the output contains a ticket-key shape, a work
+project name or any >=4-char part of one (minus common words), a plugin-prefix
+word, or any directory name under ~/projects/* and ~/projects/*/*.
+"""
+import argparse
+import collections
+import datetime
+import importlib.machinery
+import importlib.util
+import json
+import pathlib
+import re
+import statistics
+import subprocess
+import sys
+
+G = pathlib.Path(__file__).resolve().parents[1]
+HOME = pathlib.Path.home()
+
+# Names safe to print. Everything else is "other" (work plugins carry employer names).
+OWN_SKILLS = sorted(p.name for d in ("global/skills", "library/skills") for p in (G / d).glob("*") if p.is_dir())
+BUILTIN_SKILLS = {"claude-in-chrome", "workflow-authoring", "dataviz", "artifact-design", "artifact-diagramming",
+                  "artifact-capabilities", "code-review", "simplify", "security-review", "init", "update-config",
+                  "loop", "schedule", "claude-api", "run", "plugin-authoring", "fewer-permission-prompts",
+                  "keybindings-help", "docs", "docx", "pdf", "pptx", "xlsx", "skill-creator"}
+SAFE_AGENTS = {p.stem for p in (G / "global/agents").glob("*.md")} | {
+    "general-purpose", "Explore", "Plan", "claude-code-guide", "fork", "web-fetch", "statusline-setup", "claude"}
+SAFE_MCP = {"claude-in-chrome", "context7", "Atlassian_MCP", "Gmail", "Google_Drive", "Google_Calendar",
+            "Google_Docs", "Google_Sheets", "Slack", "Claude_Docs", "Claude_Data", "Linear", "Notion", "Figma"}
+
+# Targets for the month after the baseline. Edit here when Giga re-sets them.
+TARGETS = {
+    "rung3": "first rung-3 prompts (> 0)", "rung2": "≥ 50% live", "done_build": "≥ 70%",
+    "done_card": "≥ 40% yes", "proof": "≥ 85% yes", "agents": "keep; reviewer on every >100-line diff",
+    "worktree": "≥ 4 sessions", "bg": "n/a until measurable", "skills_unused": "each fires once or is pruned at /curate",
+    "hook": "≤ current (cue precision, not volume)", "ctx": "median ≤ 150k", "compact": "≤ 0.10 per session",
+    "retro": "≤ 30% without /retro", "mcp": "keep work-system calls behind the leak tiers",
+}
+
+
+def load(path, name):
+    loader = importlib.machinery.SourceFileLoader(name, str(path))
+    spec = importlib.util.spec_from_loader(name, loader)
+    mod = importlib.util.module_from_spec(spec)
+    loader.exec_module(mod)
+    return mod
+
+
+def safe_agents(agents):
+    c = collections.Counter()
+    for k, v in agents.items():
+        c[k if k in SAFE_AGENTS else "other"] += v   # sum, never overwrite (reviewer 2026-11-12)
+    return dict(sorted(c.items(), key=lambda kv: (-kv[1], kv[0])))
+
+
+def bucket(project):
+    if project.startswith("gigabrain"):
+        return "gigabrain"
+    if project.startswith("labs-") or project.startswith("labs/"):
+        return "lab"
+    return "work repo"
+
+
+def pct(a, b):
+    return f"{100 * a / b:.0f}% ({a}/{b})" if b else "n/a"
+
+
+# ---------- sources ----------
+
+def usage(days, end):
+    out = subprocess.run([sys.executable, str(G / "bin/usage-report"), "--days", str(days), "--end", end, "--json"],
+                         capture_output=True, text=True, check=True).stdout
+    return json.loads(out)
+
+
+def signals(since, end):
+    sr = load(G / "bin/signals-report.py", "signals_report")
+    live_path = G / "inbox/signals.jsonl"
+    live = [r for r in (sr.from_file(live_path) if live_path.exists() else []) if since <= r.get("t", "")[:10] < end]
+    replay = [r for r in sr.from_history() if since <= r["t"][:10] < end and not r.get("temp")]
+    return live, replay
+
+
+def signal_stats(rows):
+    n = len(rows)
+    build = sum(bool(r.get("build")) for r in rows)
+    no_done = sum(bool(r.get("build")) and bool(r.get("no_done")) for r in rows)
+    # 2026-12-16: a blocked opener is re-sent and graded again, so counting both would double the low rung.
+    rungs = collections.Counter(r["rung"] for r in rows if isinstance(r.get("rung"), int) and not r.get("blocked"))
+    cues = collections.Counter(k for r in rows for k, v in r.items() if v is True and k not in ("build", "temp"))
+    return {"prompts": n, "build": build, "build_with_done": build - no_done, "rungs": dict(sorted(rungs.items())),
+            "cues": dict(sorted(cues.items(), key=lambda kv: (-kv[1], kv[0])))}
+
+
+def scorecard(since, end):
+    rows, skipped = [], 0
+    for line in (G / "me/scorecard.md").read_text().splitlines():
+        m = re.match(r"\| (\d{4}-\d\d-\d\d)[^|]*\|", line)
+        if not m or not since <= m.group(1) < end:
+            continue
+        c = [x.strip() for x in line.strip().strip("|").split("|")]
+        if len(c) < 9:   # free-form summary rows ("no_done 3/41 …") have no columns to map
+            skipped += 1
+            continue
+        # Header: Date | Project | Done-criteria | Plan | Debug style | Proof | Subagents/parallel | Review | Giga coded
+        rung = re.search(r"\brung (\d)", line)
+        rows.append({"done": c[2].lower(), "proof": c[5].lower(), "agents": c[6].lower(),
+                     "rung": int(rung.group(1)) if rung else None})
+
+    def cls(v):
+        for k in ("yes", "partly", "partial", "no", "n.a", "none"):
+            if v.startswith(k):
+                return {"partial": "partly", "none": "no"}.get(k, k)
+        return "other"
+    done = collections.Counter(cls(r["done"]) for r in rows)
+    proof = collections.Counter(cls(r["proof"]) for r in rows)
+    rungs = collections.Counter(r["rung"] for r in rows if r["rung"])
+    agents = sum(not r["agents"].startswith(("none", "n.a")) for r in rows)
+    worktree = sum("worktree" in r["agents"] and "no worktree" not in r["agents"] for r in rows)
+    return {"rows": len(rows), "skipped": skipped, "done": dict(done), "proof": dict(proof),
+            "rungs": dict(sorted(rungs.items())), "with_agents": agents, "worktree": worktree}
+
+
+def sessions(since, end):
+    ur = load(G / "bin/usage-report", "usage_report")
+    rows = []
+    path = G / "inbox/sessions.jsonl"
+    for line in path.open() if path.exists() else []:
+        try:
+            r = json.loads(line)
+        except ValueError:
+            continue
+        if since <= r.get("t", "")[:10] < end:
+            rows.append(r)
+    ended = {}
+    for r in rows:
+        if r.get("event") == "SessionEnd":
+            ended.setdefault(r["session_id"], r)
+    compact = collections.Counter(r.get("why", "?") for r in rows if r.get("event") == "PreCompact")
+    compacted = {r["session_id"] for r in rows if r.get("event") == "PreCompact"}
+    worktree = {r["session_id"] for r in rows if "/.claude/worktrees/" in r.get("cwd", "")}
+    checked = no_retro = 0
+    for r in ended.values():
+        f = pathlib.Path(r.get("transcript", ""))
+        if not f.is_file():
+            continue
+        s = ur.scan(f, "0000")
+        if s is None:
+            continue
+        checked += 1
+        no_retro += not (s["skills"]["retro"] or s["commands"]["/retro"])
+    return {"ended": len(ended), "compactions": dict(sorted(compact.items())),
+            "sessions_compacted": len(compacted), "worktree_sessions": len(worktree),
+            "retro_checked": checked, "no_retro": no_retro,
+            "by_bucket": dict(sorted(collections.Counter(bucket(r.get("project", "")) for r in ended.values()).items()))}
+
+
+# ---------- assembly ----------
+
+def build(days, end):
+    since = (datetime.date.fromisoformat(end) - datetime.timedelta(days=days)).isoformat()
+    u = usage(days, end)
+    live, replay = signals(since, end)
+    sc, ss = scorecard(since, end), sessions(since, end)
+    b = collections.defaultdict(lambda: {"sessions": 0, "prompts": 0, "no_retro": 0, "peak_max": 0, "hook_kB": 0.0,
+                                         "medians": []})
+    for p in u["projects"]:
+        x = b[bucket(p["project"])]
+        x["sessions"] += p["sessions"]; x["prompts"] += p["prompts"]; x["no_retro"] += p["sessions_without_retro"]
+        x["peak_max"] = max(x["peak_max"], p["peak_ctx_k_max"])
+        x["hook_kB"] += p["hook_kB_per_session"] * p["sessions"]
+        x["medians"] += [p["peak_ctx_k_median"]] * p["sessions"]
+    tot = {k: sum(v[k] for v in b.values()) for k in ("sessions", "prompts", "no_retro", "hook_kB")}
+    tot["peak_max"] = max((v["peak_max"] for v in b.values()), default=0)
+    allmed = [m for v in b.values() for m in v["medians"]]
+    tot["peak_median_approx"] = round(statistics.median(allmed)) if allmed else None
+    skills = {k: v for k, v in u["skills"].items()}
+    safe_sk = {k: v for k, v in skills.items() if k in OWN_SKILLS or k in BUILTIN_SKILLS}
+    other_sk = sum(v for k, v in skills.items() if k not in safe_sk)
+    agents = u["agents"]
+    mcp, raw_other = collections.Counter(), set()
+    for k, v in u["mcp_by_server"].items():
+        name = k[len("claude_ai_"):] if k.startswith("claude_ai_") else k
+        if name.startswith("plugin_") and name.endswith("_playwright"):
+            name = "playwright (plugin)"
+        elif name.startswith("plugin_") and name.endswith("_context7"):
+            name = "context7"
+        if name.startswith("plugin_") or name not in SAFE_MCP:
+            raw_other.add(k)   # plugin prefixes carry org names: guard their words
+        mcp[name if name in SAFE_MCP or name == "playwright (plugin)" else "other (work/plugin)"] += v
+    return {
+        "window": {"since": since, "end_exclusive": end, "days": days},
+        "usage": {"buckets": {k: {**{kk: vv for kk, vv in v.items() if kk != "medians"},
+                                  "hook_kB": round(v["hook_kB"], 1)} for k, v in sorted(b.items())},
+                  "total": {**tot, "hook_kB": round(tot["hook_kB"], 1)},
+                  "skills": dict(sorted(safe_sk.items(), key=lambda kv: (-kv[1], kv[0]))), "skills_other": other_sk,
+                  "skills_never": [s for s in OWN_SKILLS if s not in skills and "/" + s not in u["commands"]],
+                  "agents_total": sum(agents.values()),
+                  "agents": safe_agents(agents),
+                  "commands_compact": u["commands"].get("/compact", 0),
+                  "mcp": dict(sorted(mcp.items(), key=lambda kv: (-kv[1], kv[0]))),
+                  "worktree_tool_calls": u["worktree_tool_calls"], "background_agents_flag": u["background_agents"],
+                  "temp": {"sessions_in_window": u["temp"]["sessions_in_window"]}},
+        "signals_live": signal_stats(live), "signals_replay": signal_stats(replay),
+        "scorecard": sc, "sessions": ss,
+        "_forbidden": {"names": sorted({p["project"] for p in u["projects"] if bucket(p["project"]) == "work repo"}
+                                       | set(skills) - set(safe_sk)),
+                       "words": sorted(raw_other)},
+    }
+
+
+def rung2(r):
+    n = sum(r.values())
+    return pct(sum(v for k, v in r.items() if k >= 2), n)
+
+
+def rung_cell(r):
+    if not r:
+        return "n/a"
+    n = sum(r.values())
+    three = sum(v for k, v in r.items() if k >= 3)
+    return f"0: {r.get(0, 0)} · 1: {r.get(1, 0)} · 2: {r.get(2, 0)} · 3+: {three} (n={n}; 3+ = {100 * three / n:.0f}%)"
+
+
+def render(d, rerun):
+    w, u, lv, rp, sc, ss = d["window"], d["usage"], d["signals_live"], d["signals_replay"], d["scorecard"], d["sessions"]
+    t = u["total"]
+    end_incl = (datetime.date.fromisoformat(w["end_exclusive"]) - datetime.timedelta(days=1)).isoformat()
+    cue = lambda c: ", ".join(f"{k} {v}" for k, v in c.items()) or "none"
+    yes = lambda c: c.get("yes", 0)
+    nr = sum(sc["rungs"].values())
+    rows = [
+        ("rung", "Rung, graded work-starting prompts (coach replay)", rung_cell(rp["rungs"]),
+         "signals-report --history replay through current coach.py, `rung` flag", TARGETS["rung3"]),
+        ("rung", "Rung, graded work-starting prompts (live hook)", rung_cell(lv["rungs"]),
+         "inbox/signals.jsonl `rung` (hook logs rung only since 2026-11-08)", TARGETS["rung3"]),
+        ("rung", "Rung noted in scorecard rows", rung_cell(sc["rungs"]) if nr else "n/a",
+         f"`rung N` in scorecard session rows ({nr} of {sc['rows']} rows mention one)", "every row names it"),
+        ("rung", "Share of graded prompts at rung 2+", f"{rung2(lv['rungs'])} live · {rung2(rp['rungs'])} replay",
+         "`rung` ≥ 2 / prompts with a `rung`; gate count not used (it fires on every graded prompt, coach.py)",
+         TARGETS["rung2"]),
+        ("done-line", "Build prompts with a done-criterion", f"{pct(lv['build_with_done'], lv['build'])} live · "
+         f"{pct(rp['build_with_done'], rp['build'])} replay", "signals `build` minus `no_done`", TARGETS["done_build"]),
+        ("done-line", "Scorecard sessions with checkable done-line", pct(yes(sc["done"]), sc["rows"]),
+         f"Done-criteria column starts 'yes' (partly {sc['done'].get('partly', 0)}, no {sc['done'].get('no', 0)}, "
+         f"n.a. {sc['done'].get('n.a', 0)})", TARGETS["done_card"]),
+        ("proof", "Scorecard sessions with proof = yes", pct(yes(sc["proof"]), sc["rows"]),
+         f"Proof column starts 'yes' (partly {sc['proof'].get('partly', 0)})", TARGETS["proof"]),
+        ("parallelism", "Subagents launched", f"{u['agents_total']} ({cue(u['agents'])})",
+         "usage-report `agents` (Agent/Task tool_use, main transcripts)", TARGETS["agents"]),
+        ("parallelism", "Scorecard sessions using agents/parallel", pct(sc["with_agents"], sc["rows"]),
+         "Subagents/parallel column not 'none'/'n.a.'", "—"),
+        ("parallelism", "Worktree sessions", f"{ss['worktree_sessions']} (sessions.jsonl) · {sc['worktree']} (scorecard) · "
+         f"{u['worktree_tool_calls']} EnterWorktree calls", "cwd under .claude/worktrees; scorecard text; tool name",
+         TARGETS["worktree"]),
+        ("parallelism", "Background agents", "n/a", "run_in_background flag count is "
+         f"{u['background_agents_flag']}; harness backgrounds agents by default, so the flag undercounts", TARGETS["bg"]),
+        ("skills", "Skill invocations (top)", cue(dict(list(u["skills"].items())[:8])) +
+         f"; other plugin skills {u['skills_other']}", "usage-report `skills` (Skill tool_use)", "—"),
+        ("skills", "Own skills never fired", ", ".join(u["skills_never"]) or "none",
+         "global/skills + library/skills minus Skill calls and slash commands", TARGETS["skills_unused"]),
+        ("hooks", "Hook-injected context", f"{t['hook_kB']:.0f} kB total, {t['hook_kB'] / t['sessions']:.1f} kB/session"
+         if t["sessions"] else "n/a", "usage-report hook_additional_context bytes", TARGETS["hook"]),
+        ("hooks", "Coach cues by type (live)", cue(lv["cues"]), f"inbox/signals.jsonl, {lv['prompts']} prompts", "—"),
+        ("context", "Peak context", f"max {t['peak_max']}k · median ≈ {t['peak_median_approx']}k",
+         "usage-report peak_ctx (median = session-weighted project medians)", TARGETS["ctx"]),
+        ("context", "Compactions per session", f"{sum(ss['compactions'].values())} / {ss['ended']} = "
+         f"{sum(ss['compactions'].values()) / ss['ended']:.2f} ({cue(ss['compactions'])}; "
+         f"{ss['sessions_compacted']} sessions)" if ss["ended"] else "n/a", "sessions.jsonl PreCompact vs SessionEnd",
+         TARGETS["compact"]),
+        ("retro", "Sessions ending without /retro", f"{pct(t['no_retro'], t['sessions'])} transcripts · "
+         f"{pct(ss['no_retro'], ss['retro_checked'])} sessions.jsonl", "usage-report sessions_without_retro; "
+         "sessions.jsonl transcripts through usage-report scan()", TARGETS["retro"]),
+        ("MCP", "MCP tool calls by server", cue(u["mcp"]) if u["mcp"] else "0",
+         "usage-report tool_use names `mcp__<server>__*` (names only)", TARGETS["mcp"]),
+    ]
+    bk = u["buckets"]
+    split = " · ".join(f"{k} {v['sessions']} sess/{v['prompts']} prompts" for k, v in bk.items())
+    out = [f"# Baseline {w['since']} → {end_incl}", "",
+           f"Rerun: `{rerun}` (window {w['since']} to {end_incl} inclusive; dates are UTC for transcripts, local time for "
+           "signals, history, sessions.jsonl and scorecard; same disk → same file).", "",
+           "## Metrics", "",
+           f"Real sessions: {split}. Eval/temp sessions, reported apart: {u['temp']['sessions_in_window']} in window "
+           f"(lifetime temp counts omitted: not window-bound). Scorecard rows in window: {sc['rows']} ({sc['skipped']} free-form rows skipped). "
+           f"Prompts replayed: {rp['prompts']}; live-logged: {lv['prompts']}.", "",
+           "| Dimension | Metric | Value | How measured | Target (next month) |", "|---|---|---|---|---|"]
+    out += [f"| {' | '.join(str(x).replace('|', '/') for x in r)} |" for r in rows]
+    out += ["", "## Gaps", ""] + gaps(d) + ["", "## Can't tell", ""] + cant_tell(d)
+    return "\n".join(out) + "\n"
+
+
+def gaps(d):
+    """Every claim below is a number from d; no hard-coded findings."""
+    u, lv, rp, sc, ss = d["usage"], d["signals_live"], d["signals_replay"], d["scorecard"], d["sessions"]
+    r = rp["rungs"]; n = sum(r.values())
+    three = sum(v for k, v in r.items() if k >= 3)
+    t = u["total"]
+    comp = sum(ss["compactions"].values())
+    mcp_total = sum(u["mcp"].values())
+    top_name, top_n = next(iter(u["mcp"].items()), ("none", 0))
+    docs_mcp = u["mcp"].get("context7", 0)
+    return [
+        f"- **Prompts open low on the ladder.** Replay: rung 0 (no done-line) {pct(r.get(0, 0), n)}, rung 2+ "
+        f"{rung2(r)}, rung 3+ {pct(three, n)} of graded work-starting prompts. Topic: rung ladder.",
+        f"- **Done-lines are rarely checkable.** Scorecard sessions: {pct(sc['done'].get('yes', 0), sc['rows'])} "
+        f"'yes', {pct(sc['done'].get('partly', 0), sc['rows'])} 'partly'. Prompts (separate base): "
+        f"{pct(rp['build_with_done'], rp['build'])} of build prompts carry a done-criterion (replay). Topics: evals, rung ladder.",
+        f"- **Worktrees are rare.** {ss['worktree_sessions']} worktree sessions in sessions.jsonl, "
+        f"{u['worktree_tool_calls']} EnterWorktree calls, {sc['worktree']} scorecard rows mention one; "
+        f"{u['agents_total']} subagent launches. Topic: subagents & worktrees.",
+        f"- **Own skills sit idle.** {len(u['skills_never'])} of {len(OWN_SKILLS)} own skills never fired "
+        f"({', '.join(u['skills_never'])}). Topic: skills.",
+        f"- **Sessions end without a retro.** {pct(t['no_retro'], t['sessions'])} of real sessions (transcripts), "
+        f"{pct(ss['no_retro'], ss['retro_checked'])} by sessions.jsonl. Topics: hooks, harness.",
+        f"- **Context runs high.** Peak context max {t['peak_max']}k, median ≈ {t['peak_median_approx']}k; "
+        f"{comp} compactions over {ss['ended']} ended sessions. Topic: context engineering.",
+        f"- **MCP use is concentrated.** {mcp_total} MCP calls; top server {top_name} "
+        f"{pct(top_n, mcp_total)}; docs MCP (context7) {docs_mcp}. Topics: MCP, RAG.",
+    ]
+
+
+def cant_tell(d):
+    return [
+        "- **Background vs foreground agents:** the harness backgrounds agents by default and the flag is rarely "
+        f"passed ({d['usage']['background_agents_flag']} explicit), so the count is n/a.",
+        "- **Rung of prompts before 2026-11-08 as Giga saw it:** the live hook only logs `rung` since then; the replay "
+        "re-grades old prompts with today's coach.py, so a coach change moves the baseline too. Rerun both next month.",
+        "- **Scorecard coverage:** rows are written by /retro, so sessions without a retro have no row; done-line and "
+        "proof rates describe retro'd sessions only (survivor bias). Free-form summary rows are skipped.",
+        "- **Prompt quality beyond regex:** coach cues are pattern matches; they miss done-lines phrased unusually and "
+        "flag some questions as builds. Read the direction, not the decimals.",
+        "- **Skill use by name for plugin skills:** skills outside the own/built-in allowlist are summed as 'other' "
+        "to keep work names out; skills auto-loaded without a Skill call are invisible.",
+        "- **Subagent transcripts** (subdirs) are not scanned, so tools used *by* agents (including their MCP calls) "
+        "are not counted.",
+        "- **Hook cost per hook:** usage-report sums all hook_additional_context bytes; it cannot split coach.py from "
+        "other hooks.",
+        "- **Sessions that started before the window or on the end day** are excluded by start date; work-account vs "
+        "personal-account sessions are not distinguishable from transcripts.",
+    ]
+
+
+COMMON = {"worktree", "worktrees", "plugin", "tools", "council", "playwright", "service", "services", "app", "apps",
+          "core", "claude", "staging", "environment", "platform", "context7", "test", "tests", "server", "client",
+          "frontend", "backend", "admin", "infra", "data", "docs", "api", "web", "mobile", "skills", "agent", "agents",
+          "slack", "spec", "specs", "prompts", "code", "scripts", "src"}   # generic words / vendor names the table uses
+
+
+def guard(text, forbidden):
+    """Exit before writing if the text holds a ticket-key shape, a work project name or a part of one, a plugin-prefix
+    word, or any directory name under ~/projects/* or ~/projects/*/* (gigabrain and labs excluded)."""
+    lo = text.lower()
+    hits = [m.group(0) for m in re.finditer(r"\b[A-Z][A-Z0-9]+-\d+\b", text)]
+    names = {n.lower() for n in forbidden["names"] if len(n) >= 4}
+    parts = {w.lower() for n in forbidden["names"] for w in re.split(r"[^A-Za-z0-9]+", n) if len(w) >= 4}
+    for pat in ("*", "*/*"):
+        for q in (HOME / "projects").glob(pat):
+            if q.is_dir() and not q.name.startswith(".") and q.relative_to(HOME / "projects").parts[0] not in ("gigabrain", "labs"):
+                names.add(q.name.lower())
+    words = {w.lower() for f in forbidden["words"] for w in re.split(r"[^A-Za-z0-9]+", f) if len(w) >= 4}
+    toks = ({w for w in names if len(w) >= 4} | parts | words) - COMMON
+    hits += sorted(w for w in toks if re.search(r"(?<![a-z0-9])" + re.escape(w) + r"(?![a-z0-9])", lo))
+    if hits:
+        sys.exit(f"leak guard: refusing to write, {len(hits)} forbidden token(s): "
+                 + ", ".join(h[:2] + "*" * (len(h) - 2) for h in hits))
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--days", type=int, default=30)
+    ap.add_argument("--end", default=datetime.date.today().isoformat(), help="YYYY-MM-DD, exclusive")
+    ap.add_argument("--out", default="")
+    ap.add_argument("--json", action="store_true")
+    a = ap.parse_args()
+    d = build(a.days, a.end)
+    forbidden = d.pop("_forbidden")
+    if a.json:
+        text = json.dumps(d, indent=1, ensure_ascii=False) + "\n"
+        guard(text, forbidden)
+        sys.stdout.write(text)
+        return
+    out = pathlib.Path(a.out) if a.out else G / f"me/baseline-{a.end[:7]}.md"
+    text = render(d, f"bin/baseline --days {a.days} --end {a.end}")
+    guard(text, forbidden)
+    out.write_text(text)
+    print(f"wrote {out}")
+
+
+if __name__ == "__main__":
+    main()
