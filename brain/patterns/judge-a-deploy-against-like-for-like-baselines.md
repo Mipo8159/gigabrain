@@ -106,3 +106,5 @@ arming it, not only the metric. (2) After 4 h, n = 1 real request (our own test)
 it with the same clock window last week (3) and the weekday mix (2–23 a day), then
 reported "healthy, can't tell yet" instead of "confirmed". Gave the follow-up ticket a
 not-before date, so a full weekday of real traffic passes first.
+
+**Frontend deploy (2026-12-15):** a static web app deployed to prod, and the health tool only knew backend services. Real-user browser data answered it instead: page views, page-load p95/p50, JS errors and XHR 5xx per browser app id, 30 min before vs after vs the same slot last week. The p95 went 3.2 → 8.1 s. A 10-min timeseries put it all in the deploy-minute bucket (13.6 s, new bundle fetched uncached), back to 2.4–4.8 s after. p50 stayed flat, and an undeployed browser app had p95 10 s in the same window. With ~30 page views per bucket, one slow page sets the p95. So for a frontend: timeseries the p95, read p50 beside it, add an undeployed app as control, and match JS error classes against the day before. Low traffic proves "nothing broke loudly", not "the feature works". Say so, and point at the staging or click-through proof instead.

@@ -459,3 +459,8 @@ The goal is to *see* your own patterns change over the months.
 - **Before:** "build the daily score in the status line"
 - **After:** "Add a coach score to the status line from signals.jsonl: yesterday + today, rung typed→yours, r2+ %, open/blk/skip; append to the existing line. Done when a fixture selftest checks exact numbers, an empty/broken log doesn't crash, < 50 ms; gigabrain only, no commit."
 - **Why:** the window, the metrics and what happens to the current status line were the three decisions only Giga could make. A test on sample rows made "done" something a script can check.
+
+### 2026-12-15 — merge an approved PR
+- **Before:** "it is approved already. could we merge it?" … later "can this be merged? all good to go? try again resend"
+- **After:** "Merge <PR> (squash) when CI is green and the branch is up to date; stop and show me if anything fails or the approval is dismissed. Then check prod 30 min after the deploy."
+- **Why:** four round trips went to "not yet" (CI running, then BEHIND). A conditional instruction with a stop rule lets the wait happen without Giga.

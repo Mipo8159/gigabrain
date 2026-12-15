@@ -175,3 +175,5 @@ Related: [[giga-wants-argued-recommendations]], [[fact-check-generated-knowledge
   The ticket Giga had filed said "only after the first weekly run". Reading the
   ticket for another question caught it before sending. A go-ahead quotes the
   ticket's written condition, not the note's summary of it.
+
+**PR review comments match the team's weight (2026-12-15):** a review of a teammate's PR came back with technically true but meticulous findings. Giga: "I do not want to post anything that is meticulous", then "compare to the comments I have been receiving from the team's reviewers". Before drafting comments for Giga to post, read 2–3 recent reviews by the team's regular reviewers. Keep only findings at their weight (bugs, broken contracts, missing tests for a changed path). Offer the rest as a private list, not as comments.
