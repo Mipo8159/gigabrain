@@ -454,3 +454,8 @@ The goal is to *see* your own patterns change over the months.
 - **Before:** "use fable to analyze what is happening outside the project, what are some of the good public findings or repos for investment … help me plan what could be found imported and implanted in gigabrain … or even possible startup idea or a pet projects"
 - **After:** "Fable scan, 4 tracks (gigabrain imports vs the current brain/library baseline; pet projects at ≤5h/week with first $ within 90 days; 2 startup ideas each with the case against; market signals), then an adversarial verify pass. Exclude QA-adjacent ideas. Done when each kept item has a link, effort, lift test or 2-week kill test, and every number is marked verified or self-reported. Output: library/candidates + an inbox memo."
 - **Why:** the intent and the budget were clear, but the money goal, the employer boundary and the output shape were missing. Those three answers were what made the verify pass able to kill things.
+
+## 2026-12-15 · prompt-rewrite engine
+- **Before:** "build the daily score in the status line"
+- **After:** "Add a coach score to the status line from signals.jsonl: yesterday + today, rung typed→yours, r2+ %, open/blk/skip; append to the existing line. Done when a fixture selftest checks exact numbers, an empty/broken log doesn't crash, < 50 ms; gigabrain only, no commit."
+- **Why:** the window, the metrics and what happens to the current status line were the three decisions only Giga could make. A test on sample rows made "done" something a script can check.

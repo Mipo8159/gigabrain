@@ -67,3 +67,27 @@ or when Giga writes `skip gate`.
 Track progress: `/retro` notes the rung of the session's first work prompt in the
 scorecard row ("rung 1→2 after gate"). The focus in `brain/coaching.md` retires
 when 3 sessions in a row open at rung 3 or higher with no gate needed.
+
+## The opener block (hook, since 2026-12-15)
+
+Giga asked for "a hook that rewrites my request, and work starts only after I approve
+it". A Fable review scored that 4/10: about 80% of it is this gate already, and the
+new part, a model rewriting inside the hook, does the practice *for* him. After five
+weeks of Claude rewriting, 0 of 472 gated prompts were rung 3. A hook also can't swap
+the prompt (pattern [[userpromptsubmit-block-not-rewrite]]). What was built instead:
+
+- `coach.py` blocks **the first work prompt of a session** when it is rung 0 and at least
+  150 chars. The block shows his prompt plus `___` blanks for only what's missing
+  (done-line, env + baseline, boundary). It is built from a template, with no model call.
+- He fills the blanks. A resubmit that is still rung 0 or still has a `___` is blocked
+  once more, with only what's still missing. The third submit, a bare `skip gate` or a
+  question always ends the gate.
+- Who does what: **the hook gives the structure, Giga gives the content** (thresholds and
+  baselines only he knows), **and Claude gives the repo context** (the soft gate above).
+- Measured daily in the status line: `rung typed→yours` on blocked openers, `r2+ %`,
+  and `open/blk/skip`. The signal flags are `opener`, `blocked`, `skipped` and
+  `self_rewrite_rung`. They never hold text.
+
+**Signal:** Giga asks for automation of a skill he is trying to learn.
+**Next time:** automate the structure and the measurement, and leave the content to him.
+
