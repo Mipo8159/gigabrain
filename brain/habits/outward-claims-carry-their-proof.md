@@ -111,6 +111,10 @@ Each correction cost a round and some trust; measuring was cheap every time.
   ticket's asks were described from notes twice, both wrong (it had 3 asks, so "it can close now"
   was false). Links and IDs come from a tool result (`webUrl`), and what a ticket asks comes from
   reading the ticket, before saying either.
+  2026-12-15: "there's no task for X" (a teammate's comment) was answered with "make X its own
+  epic" plus a draft reply, before any tracker search; Giga's "any other tickets?" found the epic
+  already filed and assigned to that teammate. Before proposing a new ticket or agreeing one is
+  missing, run a text search across all projects and statuses for the thing's name.
 - "Is this 100% guaranteed?" splits into what is proven *now* (the error text from the
   system itself, on the current head) and what only a future run can prove; word the
   message so it claims only the first.
