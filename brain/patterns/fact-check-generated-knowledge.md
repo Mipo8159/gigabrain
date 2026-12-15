@@ -34,7 +34,20 @@ code first. A random sample comes second; a full pass catches what no author dou
   Found only when Giga asked "where have you seen this, how are you sure?"; 3 of 8
   videos were re-rendered and the size of an infra ask grew.
 
+- 2026-12-15, outside-research scan (4 scout agents, then 2 adversarial verifiers
+  that had to open primary sources: GitHub API, official docs, vendor terms, statute
+  text). The verify pass changed verdicts, not just details. Survivors: 5 of 12 imports,
+  2 of 7 money ideas. Refuted: "no channel pays individuals" (one marketplace's terms
+  say it does), a law deadline that was right on date but wrong on who it binds,
+  two moved repos, one licence that was only partly open-source, vendor "%" figures
+  absent from their cited pages. Also wrong: the baseline Claude handed the scouts
+  ("one hook"; settings had hooks on 11 events). It was written from memory, not
+  read from config.
+
 **How to apply:**
+- Research scans: build the baseline handed to agents from the real config files,
+  and give the verify pass a "kill it" brief plus a VERIFIED / SELF-REPORTED /
+  NOT FOUND mark per number.
 - In a file holding many resources (an IAM template, a compose file, a CI config),
   first find the named block's line range, then read and grep only inside it. A
   checker's presence and absence checks are bounded to that range too, and the

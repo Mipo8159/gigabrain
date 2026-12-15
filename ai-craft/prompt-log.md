@@ -449,3 +449,8 @@ The goal is to *see* your own patterns change over the months.
 - **Before:** "go ahead, make the changes. follow the plan, which should prioritize safety of our removal, only those which were not used, should be gone. and also adhering to the ask which came from the reviewer"
 - **After:** "Build the plan in plans/<ticket>/remove-unused.md. Done when: tests/typecheck/lint green incl. the sibling services, both guards red-first, template diff = only the listed removals, offline changeset = the expected list. Local commit only; I OK the push."
 - **Why:** the intent ("only the unused ones, safety first") was right and the plan file already held the done-line; pointing at it ("done = the plan's Done-when") makes the prompt checkable in one line instead of re-stating values.
+
+## 2026-12-15 · outside research scan
+- **Before:** "use fable to analyze what is happening outside the project, what are some of the good public findings or repos for investment … help me plan what could be found imported and implanted in gigabrain … or even possible startup idea or a pet projects"
+- **After:** "Fable scan, 4 tracks (gigabrain imports vs the current brain/library baseline; pet projects at ≤5h/week with first $ within 90 days; 2 startup ideas each with the case against; market signals), then an adversarial verify pass. Exclude QA-adjacent ideas. Done when each kept item has a link, effort, lift test or 2-week kill test, and every number is marked verified or self-reported. Output: library/candidates + an inbox memo."
+- **Why:** the intent and the budget were clear, but the money goal, the employer boundary and the output shape were missing. Those three answers were what made the verify pass able to kill things.
