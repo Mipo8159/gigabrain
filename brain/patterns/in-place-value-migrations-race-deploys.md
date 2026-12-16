@@ -60,3 +60,12 @@ Second hit, same repo (2026-11-13/14): a nullable FK column on a lookup table th
 The entry existed, but the first handover still buried the order; the background reviewer raised it as the only
 blocker. The next day the dev server, pointed at a remote unmigrated DB, 500'd on exactly those reads (see
 [[check-dev-server-datasource-before-writes]]).
+
+**Fourth case: an additive column is not response-neutral** (2026-12-17, a work
+repo). A "schema-only" PR added a column, but several read paths returned whole
+ORM rows, so the new field showed up on 5+ responses with no code change (8 route
+tests passed on the old code). The same rows fed an update path that merged the
+fetched row into a strictly validated model, so once GET returned the field,
+every PUT would have failed 422 until the merge dropped it. Before calling a
+migration PR "schema-only", grep for read paths that return or re-save whole
+rows, and say in the PR body which responses change.
