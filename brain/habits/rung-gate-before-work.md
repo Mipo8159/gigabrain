@@ -79,9 +79,11 @@ the prompt (pattern [[userpromptsubmit-block-not-rewrite]]). What was built inst
 - `coach.py` blocks **the first work prompt of a session** when it is rung 0 and at least
   150 chars. The block shows his prompt plus `___` blanks for only what's missing
   (done-line, env + baseline, boundary). It is built from a template, with no model call.
-- He fills the blanks. A resubmit that is still rung 0 or still has a `___` is blocked
-  once more, with only what's still missing. The third submit, a bare `skip gate` or a
-  question always ends the gate.
+- He fills the blanks, or not: **one nudge per session, then whatever he sends runs**
+  (cut from two blocks on 2026-12-16: "I do not want this hook to make my life
+  miserable in rewriting the scripts over and over"). A **question is never blocked**
+  (a `?`, or opens with what/why/how/explain/summarize/help me understand) and doesn't
+  use up the nudge. `skip gate` always passes; a `____` separator in a paste is not a blank.
 - Who does what: **the hook gives the structure, Giga gives the content** (thresholds and
   baselines only he knows), **and Claude gives the repo context** (the soft gate above).
 - Measured daily in the status line: `rung typed→yours` on blocked openers, `r2+ %`,
@@ -90,4 +92,5 @@ the prompt (pattern [[userpromptsubmit-block-not-rewrite]]). What was built inst
 
 **Signal:** Giga asks for automation of a skill he is trying to learn.
 **Next time:** automate the structure and the measurement, and leave the content to him.
+Cap the friction before he feels it: one nudge, an always-open way past, questions free.
 
