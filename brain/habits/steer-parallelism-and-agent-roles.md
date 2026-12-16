@@ -55,6 +55,15 @@ Rules:
   the intent reviewer reported a should-fix the ticket never asked for (caught by
   re-reading the ticket). Save the source text to a scratch file and point the agent at
   it; if you must condense, keep every either/or and "prefer" word.
+- **A file contract makes a two-session split work (2026-12-16, first real worktree run in
+  parallel with a main session).** One STEPS file gave each lane numbered steps, each with
+  "Done when" and "Stop if". The sessions shared state only through 4 files (decisions,
+  preflight, code status, rollout). The code worktree ran 7 steps alone to 2 local commits
+  (tests 714 → 805, red-first proven by mutation) and stopped exactly at the one decision it
+  had been told not to guess. The coordination lane drafted messages meanwhile. Before
+  advising on the next move, the main session read the other lane's status file and found
+  it already done, so it didn't repeat the 11-17 stale-state miss. Cost: two copy-paste
+  prompts confused Giga until they were numbered by destination ([[answer-shape-short-first-map-for-how]] item 8).
 - **Two sessions on one task: read the other's latest state before answering.**
   2026-11-17: one session taught and answered questions while a second one ran the
   read-only checks for the same ticket. The first gave answers from its own older

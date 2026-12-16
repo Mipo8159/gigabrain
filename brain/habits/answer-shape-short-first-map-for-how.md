@@ -31,6 +31,16 @@ questions with one table plus an honest list of gaps.
    only in a fallback line ("if empty, send me what it shows") (2026-11-02: two
    offered paths → "what to run where? I got confused").
 
+8. **Several deliverables for several places: number them by destination.**
+   "1. Paste in THIS session", "2. Paste in a NEW session (run X first)", each with
+   its block right under the heading. Track letters (A/B) and "this/other session"
+   read as ambiguous (2026-12-16: "too ambiguous for me, could you give them as 1.
+   and 2."). After a multi-agent flow, re-ground before the next ask: a 5-line
+   "where things stand" picture (who did what, what is done, what waits on you, in
+   order) before any table. The same session ended in "I do not understand what is
+   going on here", the second time this exact phrase came back (first 2026-10-22,
+   item 5), so it is the shape of the turn, not one long answer.
+
 **Why:** Giga checks their mental model before acting. A wall of prose gets sent
 back (2026-10-01, 10-19 "simple steps" asked twice). A map without gaps hides the
 difference between "only instructed" and "actually enforced or proven".

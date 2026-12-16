@@ -464,3 +464,8 @@ The goal is to *see* your own patterns change over the months.
 - **Before:** "it is approved already. could we merge it?" … later "can this be merged? all good to go? try again resend"
 - **After:** "Merge <PR> (squash) when CI is green and the branch is up to date; stop and show me if anything fails or the approval is dismissed. Then check prod 30 min after the deploy."
 - **Why:** four round trips went to "not yet" (CI running, then BEHIND). A conditional instruction with a stop rule lets the wait happen without Giga.
+
+### 2026-12-16 — deep ticket analysis
+- Before: "analyze this ticket in depth … baseline all the similar work … done when you have come up with provable and solid components"
+- After: "Analyze <ticket>, read-only. Output plans/<ticket>/ANALYSIS.md: requirements trace, blast radius with file:line, precedent, components each with a proof that can fail, a can't-tell list naming who decides. Split: 2 background agents (blast radius, precedent), then a challenger. Done when check.sh passes (every requirement → ≥1 component, every component has proof + citation)."
+- Why: "solid components" isn't checkable; the rewrite gave a file shape a script could check, which caught the plan's gaps before Giga read it.

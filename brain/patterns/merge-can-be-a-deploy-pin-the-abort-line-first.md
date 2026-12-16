@@ -21,6 +21,17 @@ never proven until a `selftest` (limit forced to 0) was added at the end.
 No harm (all healthy), but a real regression would have met an untested alarm
 with limits chosen by eye.
 
+**Second instance, at plan time (2026-12-16, work monorepo, a schema migration):**
+the analysis and the step plan both said "merge → approve staging → check →
+prod". Only the pipeline-facts step, run afterwards, read one real merge run's
+job timeline and the environments API. It found prod deploying first, with no
+gate, and staging only for PR branches after an approval. The release order had
+to be rewritten: staging and the replication check from the PR branch, then
+merge the same day (merge = prod). With a migration, also note that the
+migration list check blocks every other branch on shared staging until it merges.
+**Next time:** read the gate and one merge run's job order *before* writing any
+rollout order into a plan, not as a later verification step.
+
 **How to apply:**
 1. Per repo: `gh api repos/<o>/<r>/environments` → which environment the
    deploy job uses and its `protection_rules`; confirm with the last prod
