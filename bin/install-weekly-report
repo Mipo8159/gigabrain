@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+# Install (or remove) the launchd agent that runs bin/weekly-report every Monday 09:00.
+#
+#   bin/install-weekly-report              write + load ~/Library/LaunchAgents/com.gigabrain.weekly-report.plist
+#   bin/install-weekly-report --uninstall  unload + delete it
+#
+# The agent points at the checkout this script is run FROM, so after merging a
+# worktree, re-run it from the main checkout. launchd runs a missed calendar job
+# when the Mac wakes; caffeinate -i keeps the Mac awake while a run is in flight
+# (a sleeping Mac killed 3 of 4 long agent runs, 2026-10-23).
+# Logs: ~/Library/Logs/gigabrain-weekly-report.{out,err}.log
+set -euo pipefail
+LABEL=com.gigabrain.weekly-report
+PLIST="$HOME/Library/LaunchAgents/$LABEL.plist"
+DOMAIN="gui/$(id -u)"
+G="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"
+
+launchctl bootout "$DOMAIN/$LABEL" 2>/dev/null || true
+if [ "${1:-}" = "--uninstall" ]; then
+  rm -f "$PLIST"
+  echo "removed $LABEL"
+  exit 0
+fi
+
+mkdir -p "$HOME/Library/LaunchAgents" "$HOME/Library/Logs"
+cat > "$PLIST" <<EOF
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>$LABEL</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/usr/bin/caffeinate</string><string>-i</string>
+    <string>/usr/bin/python3</string><string>$G/bin/weekly-report</string>
+  </array>
+  <key>WorkingDirectory</key><string>$G</string>
+  <key>EnvironmentVariables</key>
+  <dict><key>PATH</key><string>$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin</string></dict>
+  <key>StartCalendarInterval</key>
+  <dict><key>Weekday</key><integer>1</integer><key>Hour</key><integer>9</integer><key>Minute</key><integer>0</integer></dict>
+  <key>StandardOutPath</key><string>$HOME/Library/Logs/gigabrain-weekly-report.out.log</string>
+  <key>StandardErrorPath</key><string>$HOME/Library/Logs/gigabrain-weekly-report.err.log</string>
+</dict>
+</plist>
+EOF
+plutil -lint "$PLIST" >/dev/null
+launchctl bootstrap "$DOMAIN" "$PLIST"
+echo "loaded $LABEL -> $G/bin/weekly-report (Mondays 09:00)"
+echo "check: launchctl print $DOMAIN/$LABEL | head"
+echo "run now: launchctl kickstart -k $DOMAIN/$LABEL"
