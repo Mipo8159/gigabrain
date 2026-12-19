@@ -46,6 +46,12 @@ Rules:
   (caught and removed by the agent; the repo stayed clean). 2026-10-15: 14 exam
   writers shared one scratchpad and one overwrote another's `patch.py`. The rule
   existed but was not in the prompts, so put the dir in each prompt.
+  Third time 2026-12-20 (curriculum build): two background agents briefed without a
+  dir wrote to one scratchpad and one overwrote the other's exam generator (output
+  survived by luck). The rule was known and still skipped: the dir goes in the brief
+  template, every spawn. Same session: Claude treated an agent as finished before its
+  completion notice arrived and went digging in its transcript (empty). Until the
+  notice lands, the agent is "still running"; never act on a guessed result.
   The same goes for shared host state: 2026-11-09, 8 sync agents ran the repos' stock
   test scripts, which use fixed docker names (`db`, `lint-target`); two deleted each
   other's containers and one ran `docker volume prune -f`. Each brief must say: unique

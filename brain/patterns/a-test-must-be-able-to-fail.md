@@ -102,3 +102,11 @@ the number of queries; reranker called once per question), and gate on the
 **Signal:** a numeric done-line ("≥ 0.8", "≥ 95%"). **Next time:** run the
 baseline (or the do-nothing version) against the gate before building; if it
 passes, add a delta or mechanism assertion.
+
+**An acceptance count of "0 lost" can be vacuous** (2026-12-20, chaos lab): a
+reliability lab reported "0 lost jobs" by counting failures among jobs that reached a
+terminal state, so a job that vanished never entered the count and the check could not
+fail. An independent reviewer caught it; the fix joined the report to the submitted
+workload (every submitted id must end done or dead-lettered with a reason). Rule for
+any "0 X" gate: count against the input set, not the output set, and show it red by
+dropping one job.
