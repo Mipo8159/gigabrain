@@ -75,6 +75,14 @@ trusting a checker's "nothing changed", hold it against a cheap independent coun
 `wc -l`, a package count); a summary that contradicts it is a bug in the checker. After the
 fix, re-run it on the earlier claims it made (here the previous step's: still true).
 
+**2026-12-20 (a week checker, second PATH miss):** a curriculum checker reported 8/8 weeks
+FAIL on the lesson check, including lessons that had passed before. Cause: it called a node
+script from a subprocess, and node came from a version manager the subprocess never loaded.
+It was missed at build time because the smoke test ran with `--skip-lesson`, skipping the very
+step that broke. Rules: a checker that shells out sets PATH for its tools itself; smoke-test
+it with **every** check on, against one known-good item, before parallel sessions rely on it;
+a check that fails identically on every item is a checker bug until proven otherwise.
+
 **Signal:** "write a hook / script / checker / small server" in gigabrain or a lab.
 
 Related: [[test-guards-against-innocent-lookalikes]], [[incremental-export-cursor-only-advances-on-complete-runs]],

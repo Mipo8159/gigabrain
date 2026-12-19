@@ -55,3 +55,10 @@ over what was on disk showed v1–v4 valid, so only two narrow "write v5, don't
 repeat v1–v4" agents were relaunched instead of the original two full jobs. Before
 relaunching after any agent failure, validate what's already written and relaunch
 only the remainder.
+
+**2026-12-19/20 (works across sessions too):** a 26-week curriculum split into 4 tracks that
+Giga launched as separate Claude sessions, each given a BRIEF.md + a shared CONTRACT.md (output
+shape per week) + one `check-week wNN` script and a pilot video to copy. All 4 reported done;
+rerunning the checker from the main session confirmed 8/8 weeks (after fixing a checker PATH bug,
+see [[own-tooling-fails-silently]]). Separate output folders meant no worktrees. Verify "done"
+from other sessions by rerunning the shared checker, never by their summary.

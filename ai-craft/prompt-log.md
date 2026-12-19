@@ -469,3 +469,8 @@ The goal is to *see* your own patterns change over the months.
 - Before: "analyze this ticket in depth … baseline all the similar work … done when you have come up with provable and solid components"
 - After: "Analyze <ticket>, read-only. Output plans/<ticket>/ANALYSIS.md: requirements trace, blast radius with file:line, precedent, components each with a proof that can fail, a can't-tell list naming who decides. Split: 2 background agents (blast radius, precedent), then a challenger. Done when check.sh passes (every requirement → ≥1 component, every component has proof + citation)."
 - Why: "solid components" isn't checkable; the rewrite gave a file shape a script could check, which caught the plan's gaps before Giga read it.
+
+### 2026-12-19 — learning plan for all of AI
+- Before: "I wish to understand everything around AI … help me with this vast context, with generating video lessons … done when you have prepared such a solid and intensive plan … also bring up the timeline"
+- After: "Build an AI curriculum for an app/backend engineer, 1.5–2 h weekdays, visual-first math, reuse my existing AI lessons. Done when: a curriculum page with a pass-checked lab per week, one pilot video in my Downloads style, one `claude` command per parallel track with a fixed output contract and a `check-week` script, and a timeline with milestones. Labs on my personal key only."
+- Why: "solid and intensive" can't be checked; the rewrite turned it into four artifacts a script could verify, and the per-week checker later caught both a missing piece and a checker bug.
