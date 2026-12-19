@@ -82,3 +82,11 @@ still left `make stubs` red, because another blank threw first. Fixed: blank one
 run, and require *each* run to fail with the marker; print one line per piece. Same rule
 for any expected-failure check: one unit per run, and assert the failure's cause (the
 marker), so a missing tool or syntax error can't count as "failed as expected".
+
+**The "too weak" guard must exit the way the checker reads as failure** (2026-12-19,
+curriculum T2 labs): the week checker counts any non-zero exit of `make stubs` as
+"blanked pieces fail, as required". So a stubs script that detects "this piece breaks
+no tests" and exits non-zero would *pass* the checker. The fix inverts it: weak tests
+print `TESTS TOO WEAK` and exit 0, which the checker reports as a FAIL. Rule: when a
+check expects failure, make every "the check itself is broken" outcome exit with the
+code the caller treats as wrong, and read the caller to know which one that is.
