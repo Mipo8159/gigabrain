@@ -74,3 +74,11 @@ interceptors, so `isDone()` was true either way and both "was called" and "was n
 asserts were vacuous. Capture every observation (mock done-flags, spy calls, captured args)
 into the return value *before* the cleanup runs, and prove each with a mutation that drops
 the call.
+
+**"Blank all the stubs, expect red" proves only that *one* piece is tested** (2026-12-19,
+curriculum lab runner): `make stubs` blanked every `YOU:` region at once and passed if the
+tests failed with the stub marker. A reviewer showed that deleting all tests for one piece
+still left `make stubs` red, because another blank threw first. Fixed: blank one region per
+run, and require *each* run to fail with the marker; print one line per piece. Same rule
+for any expected-failure check: one unit per run, and assert the failure's cause (the
+marker), so a missing tool or syntax error can't count as "failed as expected".

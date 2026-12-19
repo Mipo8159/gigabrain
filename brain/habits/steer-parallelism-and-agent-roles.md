@@ -94,3 +94,10 @@ Rules:
 
 Related: [[working-style-interview-then-autonomous-loop]] (the split belongs in
 that one up-front interview), [[giga-wants-argued-recommendations]].
+
+**A lock only works if every session takes it: put it in the shared tool, not one
+prompt** (2026-12-19, 4 parallel curriculum sessions): one track wrapped its CPU-heavy
+video renders in a `mkdir` lock; the other tracks never heard of it and ran about a
+dozen renders at once, so the locked renders queued ~20 min. When parallel sessions
+share a local resource (renderer, DB, port, GPU), put the serialisation inside the
+shared script or the shared contract every brief reads, before launching the sessions.
