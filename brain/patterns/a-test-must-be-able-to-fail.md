@@ -90,3 +90,15 @@ no tests" and exits non-zero would *pass* the checker. The fix inverts it: weak 
 print `TESTS TOO WEAK` and exit 0, which the checker reports as a FAIL. Rule: when a
 check expects failure, make every "the check itself is broken" outcome exit with the
 code the caller treats as wrong, and read the caller to know which one that is.
+
+**A gate the baseline already passes proves nothing** (2026-12-19, personal lab,
+two cases found by an independent `reviewer`): a "recall@10 ≥ 0.95, HNSW vs exact"
+gate also passed when the search under test did a sequential scan (recall 1.0),
+because nothing asserted the index was used; and a "RAG recall@5 ≥ 0.8" gate was
+already met by the day-1 vector baseline (0.867), so it proved nothing about the
+reranker built on day 3. Fix: assert the mechanism (index-scan count goes up by
+the number of queries; reranker called once per question), and gate on the
+*delta* over the baseline (final MRR > hybrid MRR), not only on the absolute bar.
+**Signal:** a numeric done-line ("≥ 0.8", "≥ 95%"). **Next time:** run the
+baseline (or the do-nothing version) against the gate before building; if it
+passes, add a delta or mechanism assertion.

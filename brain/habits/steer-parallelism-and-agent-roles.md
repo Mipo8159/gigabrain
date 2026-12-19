@@ -72,6 +72,14 @@ Rules:
   draft and handoff. Before stating the
   state of shared work, `ls -t` the task's tools dir and read the repo handoff; say
   which session's artifact the answer comes from, and point to the newer one.
+- **A builder agent's own review is not the independent review.** 2026-12-19:
+  two lab-builder subagents each reported "reviewer ran, all findings fixed";
+  a fresh `reviewer` given only the files and the requirement then found 5
+  should-fix items in each (gate passing without the index, a spend cap that
+  missed failed-judge costs, wrong learner code passing every test). The builder's
+  reviewer was briefed by the builder, so it shared its blind spots. **Next time:**
+  run `reviewer` from the main session on the final files, after the builder
+  reports, and rerun the done-check yourself after its fixes.
 - **Have agents write the report to a file.** 2026-11-09: 5 of 8 background reviewers'
   results were cut off mid-findings in the idle notification (even at a 40-line cap), costing a
   resend round each. Put `write your final report to <scratch>/<name>.md, reply with the path`
