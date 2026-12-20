@@ -493,3 +493,8 @@ The goal is to *see* your own patterns change over the months.
 - **Before:** "I need an upload mechanism that … uploads the content in chunks … index file … presigned URLs … my devops linked hls.js. analyze everything and come up with a solid and bulletproof plan" (the real goal, "the player pre-caches some chunks to pre-play", came two prompts later)
 - **After:** "Goal: the next video in the feed starts instantly on mobile and in admin. My guess at how: chunked storage + an index (devops suggests HLS / hls.js). Check that guess against what the RN players and our stack can do, then plan. Done when: each step has a proof and the riskiest assumption is tested first."
 - **Why:** the plan was built around the named mechanism (upload chunking + signed URLs), so the decisive constraint (no RN player disk-caches HLS on iOS, so pre-play means pre-buffering) surfaced late and the plan was rewritten. Goal first lets the analysis pick the mechanism.
+
+## 2026-12-20 · stack advice with no limits
+- **Before:** "look at two files … I need a solid plan on which technologies to build it, and where to deploy … cheap … I was thinking nestjs + react/nextjs and postgres. and another admin panel on react."
+- **After:** "Plan only, no code: stack + hosting for a small e-shop (mockup + logo in this folder). Limits: under $20/month, one developer, launch by <date>, no online payments in v1, deploy everything together. Done when: PLAN.md names each choice with the rejected alternative, a monthly cost table, and open decisions."
+- **Why:** budget, deploy shape ("everything together"), and "no payments" each arrived as a separate follow-up, so hosting was rewritten three times (App Platform → droplet + Cloudflare → droplet-only with Cloudflare later).

@@ -66,6 +66,15 @@ gate with a 3-question batch; Giga rejected the dialog and moved to another task
 Better: one line ("it already filters: `?courseType=CHANNEL`"), then at most one
 question about what's actually missing.
 
+**When the ask is a plan or advice, the plan is the deliverable (2026-12-20).** Giga
+asked for stack and hosting advice for a new site ("first and foremost … I need a solid
+plan"). Claude gave the advice, then a 4-question batch asking Giga to pick a stack,
+hosting, payments and a done-line. Giga answered all four with "solid plan first".
+Better: write the plan file at once with the recommendation chosen and the undecided
+items listed as an "Open decisions" section, then ask only what blocks the *next* step.
+**Signal:** "plan", "advise me", "before we build". **Next time:** the gate's upgraded
+prompt names the plan file as the output; the question batch shrinks to 0–1 items.
+
 Skip the gate, and just say `rung N ✓` in one line, when the prompt already meets
 the next rung. Skip it entirely for questions, quick follow-ups inside a running task,
 or when Giga writes `skip gate`.
