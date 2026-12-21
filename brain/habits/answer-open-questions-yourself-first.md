@@ -16,6 +16,12 @@ don't we have that reach?", "could we not find the answers on our own?", "why is
 problem? could we not investigate this ourselves?". Each time, metric counts and a
 read-only script Giga ran answered the question within minutes.
 
+**Evidence 2026-12-21:** Giga set the bar outright: a question to the ticket's author or
+DevOps must be "huge and groundbreaking"; small ones come back as "look at the plan / follow
+the known pattern" and cost days. A precedent-triage agent (sibling tickets, closed tickets
+that fixed the same class of bug) marked 0 of 8 open questions blocking. What the owners
+still needed went into the PR's "Not in this PR" list and a ticket comment as facts, not asks.
+
 **How to apply:** after drafting open questions, mark each `answered (source)` /
 `answerable with <access>` / `needs <person>: why`. Work the middle column before
 handing over: write the query or script, and say which ones need Giga to run them.

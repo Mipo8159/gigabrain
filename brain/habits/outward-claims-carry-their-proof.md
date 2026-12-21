@@ -183,3 +183,8 @@ Related: [[giga-wants-argued-recommendations]], [[fact-check-generated-knowledge
   ticket's written condition, not the note's summary of it.
 
 **PR review comments match the team's weight (2026-12-15):** a review of a teammate's PR came back with technically true but meticulous findings. Giga: "I do not want to post anything that is meticulous", then "compare to the comments I have been receiving from the team's reviewers". Before drafting comments for Giga to post, read 2–3 recent reviews by the team's regular reviewers. Keep only findings at their weight (bugs, broken contracts, missing tests for a changed path). Offer the rest as a private list, not as comments.
+- 2026-12-21: a PR body said a leaked token "is still current" because 10 of its log lines
+  were dated after the key rotation. A reviewer agent caught it: a log line's date is when
+  the carrying message was re-sent, not when the token was issued. Checked instead with
+  counts on which signing key the gateway actually accepted since the rotation (0). A date
+  on a record proves when the record was written, nothing about the thing inside it.

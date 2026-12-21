@@ -33,6 +33,12 @@ shows where we are, and each part ends with a recap. The last part has a quiz wi
 a pause before each answer. If keeping every detail at that pace needs more parts
 than agreed, add the part and say so; don't cram.
 
+**Ticket explainers are short (2026-12-21).** For "explain this ticket and the plan" (not a
+system onboarding), a 9-scene 4:57 cut was "very helpful but really long". The keeper was
+5 scenes, 1:46, `speed` 0.85, gaps 0.7 s / 1.2 s, ~14 words a line, aimed at someone new:
+what went wrong → our part → others' part → extras → order. Detail stays in the plan file;
+the check script caps the duration at 120 s.
+
 **Real artifacts on screen are copied, not recalled (2026-11-25).** A scene showing the
 shape of a real record (a ticket's form fields) got one invented field from memory; a
 re-fetch of the source caught it before render. Fetch the record, copy its fields,
