@@ -61,6 +61,13 @@ the bastion user), so the line should have been filled in from the start.
    didn't, by luck). Give one command per block, and say "paste only the value at the prompt".
    Verify by effect (the consumer accepts it), since secret stores never show the value.
 
+7. **A secret on the clipboard dies when Giga copies the command.** 2026-12-21: a
+   `T=$(pbpaste) …` install line failed twice with 401; the token check printed length
+   106/166 and first chars `pbpa`, i.e. copying Claude's command had overwritten the token.
+   Use a hidden prompt inside the command instead: `read -rs "T?token: " && echo && <check
+   the token with a 200/401 curl> && <use $T>; unset T` (zsh syntax), run in Giga's own
+   terminal. Print only length/prefix-free checks, never the value.
+
 A leading space before `!` sends the line as a plain prompt and nothing runs (2026-11-06). If a `!` line arrives as text with no stdout, say it didn't run, then run it only because Giga asked.
 
 **Signal:** Claude is about to write a command for Giga to paste (`!`, an SSH terminal, a server).
