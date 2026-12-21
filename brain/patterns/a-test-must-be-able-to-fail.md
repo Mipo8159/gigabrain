@@ -118,3 +118,11 @@ test file restored the rows before the policy tests ran. Run alone, the policy t
 went red as expected (1 fail with one migration down, 4 with both). Rule: run red-first
 on the test files that hold the claim, alone, and say so in the PR; a green full suite
 after a rollback is not proof that the tests can fail.
+
+**A race test that never overlaps proves nothing** (2026-12-21, side project): a
+"two concurrent confirms → one 200, one 409" smoke check fired two backgrounded curls.
+They ran one after the other, so it passed with the row lock deleted. Fix: hold the row
+with `SELECT … FOR UPDATE; pg_sleep(3)` in a psql session, fire both requests, assert both
+are still pending, release, then assert the outcome. Mutation run: lock removed → 500
+from the CHECK constraint → test red. For concurrency claims, force the overlap; don't
+hope for it.
