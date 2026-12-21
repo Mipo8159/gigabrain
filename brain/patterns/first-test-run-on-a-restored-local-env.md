@@ -93,3 +93,13 @@ network stays dead until restarted.
 4. After a plain-list script (no `set -e`) "finishes", grep its log for
    `fatal|ERROR|failed` and check every expected artifact exists.
 5. If it repeats, ask IT for split tunnelling (GitHub, Docker Hub).
+
+**A compose network can take the VPN's address range** (2026-12-21). After
+`docker compose up` started a local DB, a VPN-only database gave `No route to host`
+with the VPN up. Docker had picked a free private /16 for the project's default
+network, and it was the VPN's range. The bridge route has no metric, so it beat the
+tunnel route. Tell: `ip route get <remote-ip>` names a `br-*` device, not the tunnel.
+Fix: `docker compose down` (no `-v`, so data stays), or pin the compose network
+to a subnet outside the VPN's range. **Next time:** before blaming the VPN or the
+remote host, run `ip route get` first.
+
