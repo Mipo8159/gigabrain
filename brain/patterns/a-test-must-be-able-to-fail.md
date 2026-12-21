@@ -110,3 +110,11 @@ fail. An independent reviewer caught it; the fix joined the report to the submit
 workload (every submitted id must end done or dead-lettered with a reason). Rule for
 any "0 X" gate: count against the input set, not the output set, and show it red by
 dropping one job.
+
+**Teardown that re-applies state hides red-first** (2026-12-21, work repo, DB migrations):
+migration tests ran `up()` again in their `after` hooks (the repo's convention), so rolling
+a migration back and running the full suite stayed green (503/0): the first migration
+test file restored the rows before the policy tests ran. Run alone, the policy test files
+went red as expected (1 fail with one migration down, 4 with both). Rule: run red-first
+on the test files that hold the claim, alone, and say so in the PR; a green full suite
+after a rollback is not proof that the tests can fail.

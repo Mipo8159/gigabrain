@@ -30,3 +30,13 @@ bug found mid-port that other services or monitoring would notice.
 
 **Next time:** list the consumers first, then offer "keep in ticket / own ticket / drop",
 with the own-ticket option as the default.
+
+**Also before a code freeze, any ticket** (2026-12-20/21, two tickets in parallel sessions):
+Giga asked the same thing in both, before the PR: "are the works within the scope of the
+ticket requirements? I do not want to fix something general … code freeze is coming". In
+one, Claude had already run extra prod log counts the ticket did not need (its own cited
+evidence covered the risk); Giga called that overscoping and it was dropped. What worked:
+a table of every acceptance item → file/test, each deviation named with the ticket line
+that forces it, and anything else listed as "not in this PR". **Next time:** before
+extra evidence work, ask "does the ticket already cite proof for this?"; if yes, cite it.
+
