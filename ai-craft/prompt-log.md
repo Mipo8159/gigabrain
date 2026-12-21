@@ -474,3 +474,8 @@ The goal is to *see* your own patterns change over the months.
 - Before: "I wish to understand everything around AI … help me with this vast context, with generating video lessons … done when you have prepared such a solid and intensive plan … also bring up the timeline"
 - After: "Build an AI curriculum for an app/backend engineer, 1.5–2 h weekdays, visual-first math, reuse my existing AI lessons. Done when: a curriculum page with a pass-checked lab per week, one pilot video in my Downloads style, one `claude` command per parallel track with a fixed output contract and a `check-week` script, and a timeline with milestones. Labs on my personal key only."
 - Why: "solid and intensive" can't be checked; the rewrite turned it into four artifacts a script could verify, and the per-week checker later caught both a missing piece and a checker bug.
+
+### 2026-12-21 — "check the tray for the latest findings"
+- Before: "check the team tray. <lead> was supposed to add new bugs and findings. check for the latest ones, and list them down with priorities"
+- After: "List the team board's issues <lead> filed since <date>, label security, grouped by priority. For each: owner team from the ticket text, live assignee, status. Done when every row's owner and assignee are read from the ticket, not inferred; mark our team's ones."
+- Why: with no owner or window, 87 rows came back and two later suggestions (tickets "unassigned", findings "ours") went out before being checked; naming owner + assignee in the done-line puts that check first.

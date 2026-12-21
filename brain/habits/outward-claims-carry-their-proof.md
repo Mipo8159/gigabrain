@@ -38,6 +38,12 @@ creating a ticket which does not match reality" (Giga, 2026-10-22). Hits since:
   asked to extend, and both got posted. A "since X" claim needs the oldest failing record,
   the last success, and the store's retention named; and the claims pass covers the words
   Giga brings, not only Claude's.
+- 2026-12-21 (work to pick up): while suggesting backlog tickets, two claims went out
+  before any check: "both unassigned" for two tickets, and three findings offered as
+  "yours to grab" whose own description said another team owned them. A third,
+  "doable today", flipped to 2-3 days once the code showed a second service consuming
+  the field being removed. Before suggesting a ticket to pick: read its owner line, its
+  live assignee and status, and grep the code for consumers of what the fix changes.
 - 2026-11-05/06 (state words): "completed and rolled back" when only the tracker row
   was gone (a teammate's project creation broke next day); "merged" for a PR whose
   `gh` state was `CLOSED`.
