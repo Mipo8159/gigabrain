@@ -73,3 +73,5 @@ Deployment records are listed by creation time. A run created at 09:51 but appro
 first `success` from the top reported the wrong branch, twice (the second time a
 `per_page=15` window had cut the record off). Rank by the success status's
 `created_at`, over a window wide enough to reach the oldest pending run.
+
+**Repeat, the other direction (2026-12-21):** a staging end-to-end test of our change failed at a step our change doesn't touch (403 "Blocked"), and the same flow had passed a week earlier. The cause was another team's deploy: a new gateway allow-list ("staging only via VPN") that refuses serverless functions running outside the private network. Proof came from the gateway's own log row (rule name + caller = the function's HTTP client, same second as the failure) and the rule's source in the gateway repo. **Next time:** when a previously green flow fails on a hop you didn't change, facet the shared gateway's log by rule name for that request and read its recent deploy history before suspecting your diff or retrying.

@@ -91,3 +91,5 @@ merge's own run held the slot with 3 waiting staging jobs whose changesets were 
 They are safe to approve: with no changeset file, the execute script exits 0 before any
 cloud call. **Next time:** every "ready for prod?" answer includes the `gh run list` row,
 and every "prod deployed" answer ends with "approve the empty staging jobs now".
+
+**Repeat (2026-12-22):** the "Next time" above wasn't applied: the merge was recommended without the `gh run list` row, and the prod deploy then sat ~15 min behind an older main run parked on a human staging approval. Also, my poll's job-name filter matched nothing and printed blank lines for 9 minutes; list the job names once before polling on them.
