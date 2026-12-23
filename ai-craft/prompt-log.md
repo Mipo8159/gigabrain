@@ -479,3 +479,8 @@ The goal is to *see* your own patterns change over the months.
 - Before: "check the team tray. <lead> was supposed to add new bugs and findings. check for the latest ones, and list them down with priorities"
 - After: "List the team board's issues <lead> filed since <date>, label security, grouped by priority. For each: owner team from the ticket text, live assignee, status. Done when every row's owner and assignee are read from the ticket, not inferred; mark our team's ones."
 - Why: with no owner or window, 87 rows came back and two later suggestions (tickets "unassigned", findings "ours") went out before being checked; naming owner + assignee in the done-line puts that check first.
+
+### 2026-12-23 — "run it … make it a little bit faster to end-to-end test"
+- Before: "run it. Please monitor the deployment on staging, and also could we make it a little bit faster to end-to-end test everything on staging so I can put out the reviews on the channel?"
+- After: "Watch the staging deploy of <run> until success on <sha>. Then cut the staging test list to what only staging can prove; say which checks move to 'unit tests only' and why. Done when I have ≤3 steps to run and a review message I can post."
+- Why: "faster" with no floor left Claude to choose what to drop; naming "what only staging can prove" would have surfaced an hour earlier that the outside-in negative tests could not reach the service at all.

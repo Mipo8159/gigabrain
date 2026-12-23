@@ -127,3 +127,4 @@ Also count the approvals: a changeset job that uses the environment waits for it
 before the execute job's.
 - Back-to-back pushes to a PR cancel the earlier runs (concurrency cancel) before their test job uploads the coverage/scan inputs, so an external quality gate keeps showing the old analysis. Batch fixes into one push and wait for the scan before reading the gate (2026-12-14).
 
+- "What is live on a shared environment" is the deployment with the newest *success status*, not the newest deployment record. A deployment created yesterday and left waiting at its gate becomes live the minute someone approves it, and it then sits *below* newer records in the list. One wrong "ours is live" report came from reading creation order; a teammate's day-old deployment had been approved an hour after ours and replaced it. Read each deployment's latest status time (`deployments/<id>/statuses`), sort by that, and re-check right before any test that depends on it (2026-12-23).
