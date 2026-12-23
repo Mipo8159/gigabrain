@@ -103,3 +103,10 @@ instead of on screen; never ask for a screenshot of a cookie/token panel; if a v
 does leak, say so at once and have Giga sign out + back in to rotate the session before
 continuing — the already-saved token is dead. See
 [[browser-token-tools-can-be-blocked-before-auth]] for why those tokens may still fail.
+
+Also (2026-12-23): when a browser session token is needed for several calls across a
+session, Giga copies the header value (with or without the `Bearer ` prefix) and runs
+`pbpaste | sed 's/^Bearer //' | tr -d '\n' > ~/.<name>_token && chmod 600 ~/.<name>_token && wc -c < ~/.<name>_token`.
+Only the length is shown. Claude reads it with `$(cat ~/.<name>_token)` inside each command and never echoes it.
+A 401 means re-copy and re-run; the file is removed with `rm` at sign-off (put it in the retro reply).
+`export` via a `!` command does not survive into Claude's later Bash calls, so use a file.
