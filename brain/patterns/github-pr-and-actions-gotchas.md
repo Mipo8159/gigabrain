@@ -130,3 +130,16 @@ before the execute job's.
 - "What is live on a shared environment" is the deployment with the newest *success status*, not the newest deployment record. A deployment created yesterday and left waiting at its gate becomes live the minute someone approves it, and it then sits *below* newer records in the list. One wrong "ours is live" report came from reading creation order; a teammate's day-old deployment had been approved an hour after ours and replaced it. Read each deployment's latest status time (`deployments/<id>/statuses`), sort by that, and re-check right before any test that depends on it (2026-12-23).
 
 - Any push dismisses existing approvals in some repos, including a plain "merge main into the branch" to clear a conflict. Claude promised an approval would survive a conflict-fix push because the reviewer had approved after the previous update; it was dismissed anyway, and the branch protection that decides this returned 404 to a non-admin. Never promise an approval survives a push. Before pushing to an approved PR, tell Giga it may need a re-approval, and draft the ask so it goes out with the push (2026-12-23).
+
+**"How do these PRs stand?" needs two checks the PR page doesn't show (2026-12-24):**
+- *Collisions with sibling PRs.* `MERGEABLE` only compares a PR with its base. Trial-merging
+  four "clean" PRs with the other open PRs in their repos found two that clash with a
+  teammate's open work (9 files in one, the CI config in the other). Whoever merges second
+  has to resolve it. For each open PR: `git fetch origin pull/<n>/head`, then
+  `git merge-tree --write-tree <mine> <theirs>` (exit 1 = conflict; no worktree touched).
+  Also run theirs against the base, so an already stale PR isn't blamed on yours.
+- *A red e2e job.* Compare the failing test names with the latest scheduled run on the
+  default branch. All 35 failures on the PR were also failing there, so the red wasn't the
+  PR's. Compare names, not counts, and check which checks are required.
+**Signal:** "check these PRs", "does any need updating?", "is this red ours?".
+**Next time:** run both before answering, and name who has to agree the merge order.

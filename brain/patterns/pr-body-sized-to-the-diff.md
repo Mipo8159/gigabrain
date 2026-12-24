@@ -31,6 +31,12 @@ and write it short the first time.
   vs baseline, "no new failures". Verification comments: scope line + one line per
   proof; details live in the runs and PRs.
 
+- 2026-12-23 (again): four PR bodies written by Claude carried failing-check notes and
+  staging-deploy history. Giga had already posted the links for review, then asked to
+  "remove the unnecessary information" and make them "presentable for the reviewer".
+  Clean the body **before** the review message goes out; CI and deploy state live in the
+  checks tab, not the body.
+
 **How to apply:**
 - 2026-11-11: a teardown ticket for the platform team came out at 38 lines
   (resource-by-resource runbook, line numbers, verify commands, retention days)
