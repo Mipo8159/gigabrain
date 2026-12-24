@@ -55,6 +55,19 @@ shipped 5 videos the day before. Giga accepted the default, so the lessons came 
 not videos. On "video", grep the brain for `video` first and offer this engine as the default;
 offer the stepper page only as a quick extra.
 
+**Same miss again (2026-12-24).** Asked for "video lessons" to share with a friend, Claude did
+not grep the brain and told Giga that "video" meant an animated page with a play button. The
+page worked, but the friend hit a sign-in wall ([[check-who-opens-it-before-choosing-the-format]]);
+an mp4 could have gone out as a file or an unlisted upload. The page is right for the exercises
+and test; the lesson itself should also exist as an mp4.
+
+**Checking speech nobody here can judge by ear (2026-12-24).** For a narration in another
+language: run every short clip through a local speech recogniser (37 of 38 matched; "tree" was
+heard as "three", so that one went to Giga's ear), compare the audio level per segment with the
+timeline (speech where a line is, silence in the repeat pauses), and give the text to an
+independent language reviewer (15 real fixes). Longer corrected lines then broke the phone
+subtitles, so rerun the layout check after every text fix. Voice quality still needs a person.
+
 **Why:** a narrated, animated walk-through was the format the visual learner asked
 for after lesson pages ([[visual-learner-diagram-first]]). Driving cues from measured
 TTS durations removes the sync bugs that hand-timed video has.

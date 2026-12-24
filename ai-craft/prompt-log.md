@@ -494,3 +494,8 @@ The goal is to *see* your own patterns change over the months.
 - Before: "Where do we stand with this investigation? I need to have in-depth plan … so we are not doing any work which is obsolete or done elsewhere … glue a solid plan for our further investigation and PR creation."
 - After: "For <ticket>: map each problem line to the fix line that answers it, and to the open PR if one exists. Done when every fix line is marked build / already built (PR link) / obsolete (reason), and I have the ordered steps that are left for me. Code reading only."
 - Why: the fix PR already existed from a teammate. Asking for "already built" as a possible answer would have given "nothing to build, six rollout steps left" in one round instead of four follow-ups ("is the PR enough?", "what's the verdict?", "what was left for me?").
+
+### 2026-12-24 — "show me as an artifact I can show and share to my friend"
+- Before: "Help me create a course which will be consisted with the video lessons … Done when you have generated and shown me as an artifact I can show and share to my friend."
+- After: "Build day 1 of a 30-day course, then stop for my OK. My friend has no account: done when the link opens in a private window without a login, the video plays with sound on a phone, and the day has exercises and a 10-question test. New lessons must appear at the same link."
+- Why: the friend's access decided the host and format, but came up only after delivery ("why does he need to sign in?"). Claude's gate should have asked it.
