@@ -69,5 +69,13 @@ secured and without leaks, as much as possible". What worked, and what went wron
     vault permission is real; ask the owner. 2026-11-03: worked first time
     after the app's copy button did nothing.
 
+13. **"No accounts configured" from `op` inside an agent session** is not proof
+    that the desktop integration is off. On macOS the session can be denied read
+    access to the app's settings file, so `op` assumes it's off. Claude told Giga
+    the CLI wasn't linked; it always had been (2026-12-23, and three failures in
+    another session the same week). `op account list --debug` shows the denied
+    read; `export OP_BIOMETRIC_UNLOCK_ENABLED=true` fixes it, and the approval
+    prompt still appears. Check this before sending Giga to the settings.
+
 **Signal:** a new environment needs tokens, cloud keys or MFA.
 **Next time:** password manager → `op run` wrapper → ask rules → verify by shape, never dump resolved config; MFA in a real terminal.

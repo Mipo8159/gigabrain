@@ -28,6 +28,12 @@ long? should have been clicks away". Reading the client hook that builds the
 download (one grep) showed the real field, that it is fetched only on a click,
 and that the account had access all along: 3 more steps, done.
 
+Third repeat, 2026-12-24: the same wrong tab as 2026-12-13. Claude took the
+click path from its own older test plan, which still held the mistake, even
+though it had just grepped the upload component. Giga found the right tab
+unaided. A step file Claude wrote is not a live source; the component that
+holds the tabs is. When a wrong step is corrected, fix the file it came from.
+
 **How to apply:** tracker chore → read the issue (status, board, automation
 hints) first. UI walkthrough → grep the component's message file and tabs for
 the exact labels and which tab holds the action. File to run → `cat` it.

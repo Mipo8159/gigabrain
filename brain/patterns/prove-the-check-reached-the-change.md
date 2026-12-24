@@ -55,3 +55,15 @@ the old and new function because the old one had no env vars at all: both sides 
 empty. A comparison only proves something when both sides are non-empty; print each
 side's length (never the value) next to the verdict.
 **Next time:** any equality check reports `len(a)`, `len(b)` and fails when either is 0.
+
+**Fifth case, a refusal hidden behind "unknown error" (2026-12-24):** a staging
+check expected a 422, but the web app showed only a generic error, which any
+failure would show. The trace spans had neither the refused nor the accepted
+request, and a search on the log message text found nothing either. The access
+log's own `url` and `status` fields showed one 422 and one 201 at the right
+minute. The 201 also revealed that only one of two "should still work" cases
+had been run.
+**Next time:** for a "should be refused" check, confirm the status code in the
+access log (find the field names with `keyset()` first), and count the requests
+against the checklist. A missing span proves nothing until a request known to
+have succeeded shows up in the same data.

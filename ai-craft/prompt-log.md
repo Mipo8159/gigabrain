@@ -484,3 +484,8 @@ The goal is to *see* your own patterns change over the months.
 - Before: "run it. Please monitor the deployment on staging, and also could we make it a little bit faster to end-to-end test everything on staging so I can put out the reviews on the channel?"
 - After: "Watch the staging deploy of <run> until success on <sha>. Then cut the staging test list to what only staging can prove; say which checks move to 'unit tests only' and why. Done when I have ≤3 steps to run and a review message I can post."
 - Why: "faster" with no floor left Claude to choose what to drop; naming "what only staging can prove" would have surfaced an hour earlier that the outside-in negative tests could not reach the service at all.
+
+### 2026-12-24 — "Watch it, monitor the whole process"
+- Before: "Staging deployment has been approved. Watch it, monitor the whole process. Tell me when it's ready. Tell me when we are ready to proceed."
+- After: "Staging deploy approved. Watch it until <sha> is live and serving traffic with 0 server errors. Then give me the staging checks as a table (input, expected, where to click, read from the UI code). Done when each check has a screenshot or a log status; then update the PR description."
+- Why: "ready to proceed" left the next steps for later prompts. The click path, the missing third check and the PR update each took an extra round.
