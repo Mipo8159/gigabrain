@@ -60,3 +60,11 @@ manifest and lint it with the platform's own parser (`plutil -lint`, read the
 title back). Name the file after the hostile test value when the upload takes
 its name from the file name. Report "device install not run" as its own gap.
 
+
+**Whole-server move (2026-12-25):** rehearse on a local container with the *target's*
+OS packages (same web server, runtime and database versions), not with whatever images
+are handy. Load the real dump with the network off, stub the outside services, run the
+payment suite, then compare table checksums after a backup and restore. Add cloud
+`--dry-run` calls for permissions. Also drop packets to one dependency instead of
+refusing them: a missing VPN looks like a 10-second hang, not an error. Report
+simulated services as "not proven".

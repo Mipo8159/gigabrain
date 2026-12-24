@@ -34,3 +34,9 @@ failed, the platform retries twice, and the app redoes jobs that already finishe
 set the "sent" flag after the send, with no lock, can email twice when a retry overlaps a
 run still in progress. A response missing the expected count fields is "failed" too, so
 every run is triggered 3×. See [[break-down-timeouts-before-raising-them]].
+
+**Same root cause, unclear result (2026-12-25):** a paid-order callback books a courier and
+an ERP order. A timeout or 5xx does not say whether the partner acted. Save an "attempted"
+marker *before* each send. If the marker exists without a saved result, never resend:
+leave the order pending and log it for a person. A clear refusal may be retried. The
+original code booked two couriers when a customer refreshed the page.

@@ -508,3 +508,8 @@ The goal is to *see* your own patterns change over the months.
 - **Before:** "use the capital letters for the menu items. Also make the language switch a little bit smaller and put it somewhere else … put it on top layer, the red layer. I don't know, make it fit somehow … remove the underline … make the main headline text just a little bit smaller, maybe 2 pixels or 4 pixels."
 - **After:** "Four header tweaks: menu uppercase, no active underline, language switch ~2/3 size moved into the top bar on every breakpoint, hero h1 −4px. Done when screenshots at 1440 (ka+en) and 360/390 show nothing overflowing and smoke still passes."
 - **Why:** the ask was already concrete (rung 1); the missing piece was the overflow bar. Moving things in a tight mobile header broke the 360 px layout once this session; naming 360 in the done-line makes that check part of the request, not a discovery.
+
+## 2026-12-25 · side project · "is it ready to deploy?"
+- **Before:** "do we have everything tied up? everything ready to be deployed?" (later: "I need some proofs to have that our deployment will be smooth")
+- **After:** "Prove this site can run on one cloud server within 48 hours. Rehearse locally on the target OS and database versions with the real dump. Done when: payment tests pass, a restore matches by checksum, and you list what only client IT can unblock. Create nothing in the cloud without my yes."
+- **Why:** the target, deadline and temporary nature arrived three prompts later and changed the plan. Asking for proof produced the replica rehearsal, the most useful evidence of the session.

@@ -109,3 +109,8 @@ the prompt (pattern [[userpromptsubmit-block-not-rewrite]]). What was built inst
 **Next time:** automate the structure and the measurement, and leave the content to him.
 Cap the friction before he feels it: one nudge, an always-open way past, questions free.
 
+
+**When the message is cut off (2026-12-25):** a prompt ended at "the main goal is". Claude
+answered with a graded rewrite and a 4-question batch, and Giga rejected it and simply sent
+the full goal. **Signal:** the prompt stops mid-sentence. **Next time:** ask one plain line
+("your message cut off at …, what is the goal?") and hold the gate until the rest arrives.
