@@ -75,3 +75,8 @@ failed on long videos (`page.screenshot: Timeout 30000ms`, ffmpeg "overread"), w
 workers alike; a per-frame seek test showed no hang, and the same render in the *foreground*
 took ~34 s. Cause unproven (OS throttling of background processes fits). Next time: render in
 the foreground, one video per call.
+
+**QA stills come from the caption file (2026-12-24).** Guessed timestamps for "the last frame
+of each scene" landed mid-scene twice and once on the blank fade after the final line. Next
+time: read each scene's last caption end time from the `.srt` and grab the still ~0.2 s before
+it; for the final scene, never after its last caption ends.

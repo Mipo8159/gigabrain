@@ -489,3 +489,8 @@ The goal is to *see* your own patterns change over the months.
 - Before: "Staging deployment has been approved. Watch it, monitor the whole process. Tell me when it's ready. Tell me when we are ready to proceed."
 - After: "Staging deploy approved. Watch it until <sha> is live and serving traffic with 0 server errors. Then give me the staging checks as a table (input, expected, where to click, read from the UI code). Done when each check has a screenshot or a log status; then update the PR description."
 - Why: "ready to proceed" left the next steps for later prompts. The click path, the missing third check and the PR update each took an extra round.
+
+### 2026-12-24 — "glue a solid plan for our further investigation and PR creation"
+- Before: "Where do we stand with this investigation? I need to have in-depth plan … so we are not doing any work which is obsolete or done elsewhere … glue a solid plan for our further investigation and PR creation."
+- After: "For <ticket>: map each problem line to the fix line that answers it, and to the open PR if one exists. Done when every fix line is marked build / already built (PR link) / obsolete (reason), and I have the ordered steps that are left for me. Code reading only."
+- Why: the fix PR already existed from a teammate. Asking for "already built" as a possible answer would have given "nothing to build, six rollout steps left" in one round instead of four follow-ups ("is the PR enough?", "what's the verdict?", "what was left for me?").
