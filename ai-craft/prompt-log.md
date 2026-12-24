@@ -499,3 +499,8 @@ The goal is to *see* your own patterns change over the months.
 - Before: "Help me create a course which will be consisted with the video lessons … Done when you have generated and shown me as an artifact I can show and share to my friend."
 - After: "Build day 1 of a 30-day course, then stop for my OK. My friend has no account: done when the link opens in a private window without a login, the video plays with sound on a phone, and the day has exercises and a 10-question test. New lessons must appear at the same link."
 - Why: the friend's access decided the host and format, but came up only after delivery ("why does he need to sign in?"). Claude's gate should have asked it.
+
+### 2026-12-24 — "the text could be done a little bit more intriguing"
+- Before: "the text could be done a little bit more intriguing, I would say, and more relevance to the One Ring. Also, the paintings could be a little bit more sharper. Could you try it?"
+- After: "Make version 2 of the short. Keep the pace, look and captions of version 1. Change the story: open with 'Did you know Tolkien's ring was not the first?', tell the old legend in order, then list 3 resemblances. Show me the script first. Done when I have approved the script and I like the video more than version 1."
+- Why: "intriguing" can mean many things, and nothing said what to keep. The example opening line came only after the version was built; in the first prompt it would have saved a full version. Claude's gate should have shown a script too.

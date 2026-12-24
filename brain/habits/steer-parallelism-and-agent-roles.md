@@ -78,6 +78,14 @@ Rules:
   draft and handoff. Before stating the
   state of shared work, `ls -t` the task's tools dir and read the repo handoff; say
   which session's artifact the answer comes from, and point to the newer one.
+- **Two sessions drifted onto one deliverable without anyone noticing (2026-12-25).** One session
+  held a script waiting for approval while another, opened for a related goal, took newer feedback on
+  the same video and started its own version 3. Giga noticed, not Claude. What untangled it:
+  `ListAgents`, then only the typed text and answers from the other transcript, the user feedback
+  sorted **by time** (newest wins, conflicts named), one owner session, a `HANDOFF.md` beside the
+  files, and a message to the owner. The other session then stops editing. Moving to a new session
+  would have lost the running work. **Next time:** before starting a new version of a shared
+  file, look for a live session in the same folder.
 - **A builder agent's own review is not the independent review.** 2026-12-19:
   two lab-builder subagents each reported "reviewer ran, all findings fixed";
   a fresh `reviewer` given only the files and the requirement then found 5

@@ -93,3 +93,17 @@ the foreground, one video per call.
 of each scene" landed mid-scene twice and once on the blank fade after the final line. Next
 time: read each scene's last caption end time from the `.srt` and grab the still ~0.2 s before
 it; for the final scene, never after its last caption ends.
+
+**Story videos: approve the script before rendering (2026-12-24/25).** For a short story video
+(not a lesson), Giga asked for text that was "more intriguing" with "more relevance". Claude asked
+three style questions, never showed the new script, and rendered. All technical checks passed, and
+the verdict was "I like the original more … details laying here and there, nothing structural".
+- Show the full script as text first. It costs a minute to read, and a wrong script wastes the render.
+- When a change to a liked version misses, ask what to **keep** from it, not only what to change.
+- Structure for a comparison: one question, the story in order, numbered matches, one payoff.
+  Jumping between the two stories lost the viewer. Drop characters who appear once and vanish.
+- Passing checks (loudness, frames, captions) say nothing about whether the story works or the
+  voice sounds human: a voice Claude can't hear was called "robotic". Send a 10-second voice
+  sample with the script.
+- Check the voice **model's** licence as well as the tool's: a local voice used for private lessons
+  was non-commercial and could not go into a public video.
