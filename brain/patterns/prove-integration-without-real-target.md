@@ -68,3 +68,11 @@ payment suite, then compare table checksums after a backup and restore. Add clou
 `--dry-run` calls for permissions. Also drop packets to one dependency instead of
 refusing them: a missing VPN looks like a 10-second hang, not an error. Report
 simulated services as "not proven".
+
+**A green suite does not clear a newer runtime (2026-12-25, same move):** a newer major
+runtime passed the whole 45-check payment suite and was recommended, but crashed 6 admin
+pages and every product page with a missing price. Before recommending a version, crawl
+**every** public and admin page on it, run the original code on the same replica as the
+control, and compare with the live site. For a short-lived stopgap, keep the major version
+the code already runs on. **Signal:** "do we need the exact version?" **Next time:** crawl
+first, recommend after.
