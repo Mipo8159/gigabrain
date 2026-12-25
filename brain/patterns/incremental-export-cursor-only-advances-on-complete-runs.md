@@ -24,6 +24,10 @@ real bug or review finding the first time:
     the last *whole* period read. One all-or-nothing deadline over the backlog can fail on every run, and it gets
     worse every day. Close a period a few minutes after it ends, because late rows are still landing.
     2026-11-18: a background reviewer found both in a fresh append-only feed reader; 199 tests had passed.
+11. **A second output (mirror) is part of the run, not a side effect.** If the copy to the new system fails, fail the
+    run and roll back the ledger; otherwise the ledger says "exported" and the new system misses those rows for good.
+    On the receiving side: manifest written last, one transaction per run, and an older run arriving late never
+    overwrites a newer row. 2026-11-20: built and tested this way when an exporter began feeding a second system.
 8. **Make output deterministic** (`STRING_AGG ... WITHIN GROUP (ORDER BY …)`), or hashes flap. Use language-neutral date literals (`'YYYYMMDD'` on SQL Server).
    Every "pick one of several rows" (newest card, latest address) needs a total order: break ties on stable ids,
    never on the order SQL returns rows in. 2026-11-03: a person's name came from "the newest card", ties fell to row

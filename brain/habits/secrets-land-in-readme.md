@@ -20,6 +20,11 @@ one repo. Every time so far the file was still untracked, which was luck, not pr
    text before the first `:` or `=` (`awk -F'[:=]' '{print NR, length($0), $1}'`).
    Never print a regex-"masked" copy: a regex only masks formats you already know
    (2026-10-02: a `key: value` sed "mask" printed two bare passwords in full).
+   Same trap in old transcripts: on 2026-12-25 a retro dumped past prompts through a regex redactor and it
+   printed an old server login twice (`pass:` wasn't in the pattern) plus two unlabelled passwords. When mining
+   prompts, drop pasted blocks whole and print only typed text; count credentials, don't show them.
+   That count: one API token pasted into 6 sessions, because each new session needed it again. A token
+   needed twice belongs in a `600` env file that a script reads, set up at its first paste.
 3. **Comparing a value** (a file against SSM, for example): hash both sides.
 4. **Fix:** replace values with placeholders like `'<client-secret>'`. Credentials
    Claude needs go in a home-dir folder with mode `700` (files `600`), plus a project

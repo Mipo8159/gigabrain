@@ -513,3 +513,8 @@ The goal is to *see* your own patterns change over the months.
 - **Before:** "do we have everything tied up? everything ready to be deployed?" (later: "I need some proofs to have that our deployment will be smooth")
 - **After:** "Prove this site can run on one cloud server within 48 hours. Rehearse locally on the target OS and database versions with the real dump. Done when: payment tests pass, a restore matches by checksum, and you list what only client IT can unblock. Create nothing in the cloud without my yes."
 - **Why:** the target, deadline and temporary nature arrived three prompts later and changed the plan. Asking for proof produced the replica rehearsal, the most useful evidence of the session.
+
+## 2026-11-20 · client project · "a solid way to run it locally"
+- **Before:** "I need to have a solid way run the local environment for this whole flow … something like a localstack or local setup … the injestion should work for it as well, at least once demand or temporarily, or all the time."
+- **After:** "Build a local stack for the whole flow, no AWS account. Done when: one command starts it, a recorded sample shows up in the UI without VPN, and one real run's row counts equal the exporter's summary. New repo; leave the exporter's current output unchanged. I'll turn on the VPN for the real run."
+- **Why:** goal and run modes were clear; "solid" can't be checked. Naming the real run and who enables the VPN would have closed the one step that is still open five weeks later.
