@@ -518,3 +518,33 @@ The goal is to *see* your own patterns change over the months.
 - **Before:** "I need to have a solid way run the local environment for this whole flow … something like a localstack or local setup … the injestion should work for it as well, at least once demand or temporarily, or all the time."
 - **After:** "Build a local stack for the whole flow, no AWS account. Done when: one command starts it, a recorded sample shows up in the UI without VPN, and one real run's row counts equal the exporter's summary. New repo; leave the exporter's current output unchanged. I'll turn on the VPN for the real run."
 - **Why:** goal and run modes were clear; "solid" can't be checked. Naming the real run and who enables the VPN would have closed the one step that is still open five weeks later.
+
+### 2026-12-23 — "run it … make it a little bit faster to end-to-end test"
+- Before: "run it. Please monitor the deployment on staging, and also could we make it a little bit faster to end-to-end test everything on staging so I can put out the reviews on the channel?"
+- After: "Watch the staging deploy of <run> until success on <sha>. Then cut the staging test list to what only staging can prove; say which checks move to 'unit tests only' and why. Done when I have ≤3 steps to run and a review message I can post."
+- Why: "faster" with no floor left Claude to choose what to drop; naming "what only staging can prove" would have surfaced an hour earlier that the outside-in negative tests could not reach the service at all.
+
+### 2026-12-24 — "Watch it, monitor the whole process"
+- Before: "Staging deployment has been approved. Watch it, monitor the whole process. Tell me when it's ready. Tell me when we are ready to proceed."
+- After: "Staging deploy approved. Watch it until <sha> is live and serving traffic with 0 server errors. Then give me the staging checks as a table (input, expected, where to click, read from the UI code). Done when each check has a screenshot or a log status; then update the PR description."
+- Why: "ready to proceed" left the next steps for later prompts. The click path, the missing third check and the PR update each took an extra round.
+
+### 2026-12-24 — "glue a solid plan for our further investigation and PR creation"
+- Before: "Where do we stand with this investigation? I need to have in-depth plan … so we are not doing any work which is obsolete or done elsewhere … glue a solid plan for our further investigation and PR creation."
+- After: "For <ticket>: map each problem line to the fix line that answers it, and to the open PR if one exists. Done when every fix line is marked build / already built (PR link) / obsolete (reason), and I have the ordered steps that are left for me. Code reading only."
+- Why: the fix PR already existed from a teammate. Asking for "already built" as a possible answer would have given "nothing to build, six rollout steps left" in one round instead of four follow-ups ("is the PR enough?", "what's the verdict?", "what was left for me?").
+
+### 2026-12-24 — "show me as an artifact I can show and share to my friend"
+- Before: "Help me create a course which will be consisted with the video lessons … Done when you have generated and shown me as an artifact I can show and share to my friend."
+- After: "Build day 1 of a 30-day course, then stop for my OK. My friend has no account: done when the link opens in a private window without a login, the video plays with sound on a phone, and the day has exercises and a 10-question test. New lessons must appear at the same link."
+- Why: the friend's access decided the host and format, but came up only after delivery ("why does he need to sign in?"). Claude's gate should have asked it.
+
+### 2026-12-24 — "the text could be done a little bit more intriguing"
+- Before: "the text could be done a little bit more intriguing, I would say, and more relevance to the One Ring. Also, the paintings could be a little bit more sharper. Could you try it?"
+- After: "Make version 2 of the short. Keep the pace, look and captions of version 1. Change the story: open with 'Did you know Tolkien's ring was not the first?', tell the old legend in order, then list 3 resemblances. Show me the script first. Done when I have approved the script and I like the video more than version 1."
+- Why: "intriguing" can mean many things, and nothing said what to keep. The example opening line came only after the version was built; in the first prompt it would have saved a full version. Claude's gate should have shown a script too.
+
+### 2026-12-25 — "I don't want those 2 mixed up. But I really like the experience to be saved"
+- Before: "Do I need to retro this session and write 2 kind of approaches for each? Because I don't want those 2 mixed up. But I really like the experience to be saved."
+- After: "Save how we made this video so that a new session can make the next one. One part shared, one part per channel. Done when a fresh session that reads only those files writes a script in the right style and can start production without touching the first video's files."
+- Why: the goal and the limit (saved, not mixed) were already clear, and that shaped the answer. The missing part was the test. Adding it exposed the wrong end card and the missing folders before the second project started.

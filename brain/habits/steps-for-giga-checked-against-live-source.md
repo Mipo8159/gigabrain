@@ -28,6 +28,12 @@ long? should have been clicks away". Reading the client hook that builds the
 download (one grep) showed the real field, that it is fetched only on a click,
 and that the account had access all along: 3 more steps, done.
 
+Third repeat, 2026-12-24: the same wrong tab as 2026-12-13. Claude took the
+click path from its own older test plan, which still held the mistake, even
+though it had just grepped the upload component. Giga found the right tab
+unaided. A step file Claude wrote is not a live source; the component that
+holds the tabs is. When a wrong step is corrected, fix the file it came from.
+
 **How to apply:** tracker chore → read the issue (status, board, automation
 hints) first. UI walkthrough → grep the component's message file and tabs for
 the exact labels and which tab holds the action. File to run → `cat` it.
@@ -39,3 +45,9 @@ session is tried. If the check isn't possible, say "unchecked" on that step.
 **Signal:** about to write "move", "click", "open", "run this file" for Giga.
 **Next time:** one read per step, then write the step with the real label.
 Related: [[sql-handed-to-a-human-to-run]], [[outward-claims-carry-their-proof]].
+
+**Say what the right place looks like (2026-12-25).** Step 1 of an upload guide said to switch
+account, but not how to see that it had worked. The file went to the wrong account and had to be
+uploaded again; a screenshot caught it before publishing. When one login holds several accounts or
+environments, make the first step a visible check ("the logo next to the bell must be X; if it is
+your photo, stop"), and ask for a screenshot before the step that can't be undone.

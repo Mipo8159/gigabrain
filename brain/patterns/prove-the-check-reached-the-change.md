@@ -64,3 +64,15 @@ truthiness check (`if (x.viewsCount)`) that hides `0` exactly like a missing fie
 **Signal:** "X is not coming / not returned" relayed second-hand.
 **Next time:** ask for one raw response plus its environment before reading code,
 and list those three causes in the first reply.
+
+**Fifth case, a refusal hidden behind "unknown error" (2026-12-24):** a staging
+check expected a 422, but the web app showed only a generic error, which any
+failure would show. The trace spans had neither the refused nor the accepted
+request, and a search on the log message text found nothing either. The access
+log's own `url` and `status` fields showed one 422 and one 201 at the right
+minute. The 201 also revealed that only one of two "should still work" cases
+had been run.
+**Next time:** for a "should be refused" check, confirm the status code in the
+access log (find the field names with `keyset()` first), and count the requests
+against the checklist. A missing span proves nothing until a request known to
+have succeeded shows up in the same data.

@@ -76,3 +76,11 @@ before any tunnel test.
   users from ops. Say so after the first denial, not the third.
 - A guessed log-group name with a leading `/` failed. One `describe-log-groups
   --log-group-name-pattern` call gave the real name.
+
+**2026-12-23, a cloned connection drops its logins:** DBeaver keeps usernames and
+passwords (including the SSH tunnel user) in a separate secure file, so a connection
+added by copying another one's JSON entry has none. Symptoms: "Exhausted available
+authentication methods", then "Error initializing tunnel". Tell Giga up front which
+fields to re-type (SSH user, DB user, password); don't debug the host. Also: a read
+replica rejects writes with MySQL 1290 `--read-only` even when the GUI's read-only flag
+is off; a write connection must point at the primary endpoint.

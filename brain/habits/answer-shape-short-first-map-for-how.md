@@ -73,3 +73,9 @@ shorten the verdict", "simplify this reply", "explain each four, in simple expla
 details"), each after a reply that put options, costs and jargon (changeset, Retain, href) in
 the first pass. When Giga must choose between options, write each option as "what it is →
 what happens → why it's fine → the alternative", in plain words, from the first reply.
+
+2026-12-23: late in a long staging session, three replies in a row carried a table plus
+several sections; Giga answered "please simplify. This context is too much … I cannot follow
+that much." The next reply was 6 lines (answer, three steps, one question) and the work moved
+again. During hands-on steps (approve, run, paste), reply with the answer, the one action and
+at most one question; findings that don't change the next action wait until asked.

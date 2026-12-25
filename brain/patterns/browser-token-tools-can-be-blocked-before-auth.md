@@ -72,3 +72,13 @@ the colleague whose identical setup works what their machine or network has that
 yours doesn't. The clean alternative to browser tokens is a proper app/user token
 (Slack `xoxp` from an installed app), which needs a workspace admin.
 Related: [[nothing-leaks]] (tokens never transit the chat).
+
+2026-12-23, same root cause at an API gateway: a hand `curl` with a browser login token got
+403 three times on three different service paths. Each round was spent doubting the token, the
+path or a placeholder id. The gateway's audience policy let browser tokens reach only the
+GraphQL and platform routes; direct service routes were refused before any service ran.
+**Signal:** every direct call returns the same short 403 body with no upstream status in the
+gateway trace. **Next time:** before designing an outside-in negative test, read the gateway's
+allow rules for that token type (or look at one gateway trace for the first 403). If the caller
+type cannot reach the route, record the refusal as the staging result, keep the negative case
+in unit tests, and test the normal path from live traffic instead.

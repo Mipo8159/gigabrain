@@ -33,6 +33,12 @@ shows where we are, and each part ends with a recap. The last part has a quiz wi
 a pause before each answer. If keeping every detail at that pace needs more parts
 than agreed, add the part and say so; don't cram.
 
+**Ticket explainers are short (2026-12-21).** For "explain this ticket and the plan" (not a
+system onboarding), a 9-scene 4:57 cut was "very helpful but really long". The keeper was
+5 scenes, 1:46, `speed` 0.85, gaps 0.7 s / 1.2 s, ~14 words a line, aimed at someone new:
+what went wrong → our part → others' part → extras → order. Detail stays in the plan file;
+the check script caps the duration at 120 s.
+
 **Real artifacts on screen are copied, not recalled (2026-11-25).** A scene showing the
 shape of a real record (a ticket's form fields) got one invented field from memory; a
 re-fetch of the source caught it before render. Fetch the record, copy its fields,
@@ -48,6 +54,19 @@ gate offered an HTML stepper with a Play button as "(Recommended)" and labelled 
 shipped 5 videos the day before. Giga accepted the default, so the lessons came out as pages,
 not videos. On "video", grep the brain for `video` first and offer this engine as the default;
 offer the stepper page only as a quick extra.
+
+**Same miss again (2026-12-24).** Asked for "video lessons" to share with a friend, Claude did
+not grep the brain and told Giga that "video" meant an animated page with a play button. The
+page worked, but the friend hit a sign-in wall ([[check-who-opens-it-before-choosing-the-format]]);
+an mp4 could have gone out as a file or an unlisted upload. The page is right for the exercises
+and test; the lesson itself should also exist as an mp4.
+
+**Checking speech nobody here can judge by ear (2026-12-24).** For a narration in another
+language: run every short clip through a local speech recogniser (37 of 38 matched; "tree" was
+heard as "three", so that one went to Giga's ear), compare the audio level per segment with the
+timeline (speech where a line is, silence in the repeat pauses), and give the text to an
+independent language reviewer (15 real fixes). Longer corrected lines then broke the phone
+subtitles, so rerun the layout check after every text fix. Voice quality still needs a person.
 
 **Why:** a narrated, animated walk-through was the format the visual learner asked
 for after lesson pages ([[visual-learner-diagram-first]]). Driving cues from measured
@@ -69,3 +88,31 @@ failed on long videos (`page.screenshot: Timeout 30000ms`, ffmpeg "overread"), w
 workers alike; a per-frame seek test showed no hang, and the same render in the *foreground*
 took ~34 s. Cause unproven (OS throttling of background processes fits). Next time: render in
 the foreground, one video per call.
+
+**QA stills come from the caption file (2026-12-24).** Guessed timestamps for "the last frame
+of each scene" landed mid-scene twice and once on the blank fade after the final line. Next
+time: read each scene's last caption end time from the `.srt` and grab the still ~0.2 s before
+it; for the final scene, never after its last caption ends.
+
+**Story videos: approve the script before rendering (2026-12-24/25).** For a short story video
+(not a lesson), Giga asked for text that was "more intriguing" with "more relevance". Claude asked
+three style questions, never showed the new script, and rendered. All technical checks passed, and
+the verdict was "I like the original more … details laying here and there, nothing structural".
+- Show the full script as text first. It costs a minute to read, and a wrong script wastes the render.
+- When a change to a liked version misses, ask what to **keep** from it, not only what to change.
+- Structure for a comparison: one question, the story in order, the matches told as flowing story,
+  one payoff. (Corrected 2026-12-25: a numbered "one, two, three" list broke the rhythm.) Jumping between the two stories lost the viewer. Drop characters who appear once and vanish.
+- Passing checks (loudness, frames, captions) say nothing about whether the story works or the
+  voice sounds human: a voice Claude can't hear was called "robotic". Send a 10-second voice
+  sample with the script.
+- Check the voice **model's** licence as well as the tool's: a local voice used for private lessons
+  was non-commercial and could not go into a public video.
+
+**Script-first worked, and what the voice needed (2026-12-25).** With the script approved line by
+line before recording, the next versions needed only voice fixes, and the fifth was published.
+- "Robotic" was partly the writing: short choppy sentences. Long flowing ones, plus a calmer
+  setting of the same voice, fixed it. Ask for a narration Giga likes and copy its rhythm only.
+- Don't pitch or slow a voice sample to make it sound older; Giga heard it at once as "weird".
+- The same name came out differently between lines. Respell names for the voice, and compare the
+  sounds of every occurrence with a phoneme recogniser; a word-level check passes both versions.
+- To fix a few lines, re-record only those and prove the rest are identical files.
