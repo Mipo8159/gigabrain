@@ -100,10 +100,19 @@ three style questions, never showed the new script, and rendered. All technical 
 the verdict was "I like the original more … details laying here and there, nothing structural".
 - Show the full script as text first. It costs a minute to read, and a wrong script wastes the render.
 - When a change to a liked version misses, ask what to **keep** from it, not only what to change.
-- Structure for a comparison: one question, the story in order, numbered matches, one payoff.
-  Jumping between the two stories lost the viewer. Drop characters who appear once and vanish.
+- Structure for a comparison: one question, the story in order, the matches told as flowing story,
+  one payoff. (Corrected 2026-12-25: a numbered "one, two, three" list broke the rhythm.) Jumping between the two stories lost the viewer. Drop characters who appear once and vanish.
 - Passing checks (loudness, frames, captions) say nothing about whether the story works or the
   voice sounds human: a voice Claude can't hear was called "robotic". Send a 10-second voice
   sample with the script.
 - Check the voice **model's** licence as well as the tool's: a local voice used for private lessons
   was non-commercial and could not go into a public video.
+
+**Script-first worked, and what the voice needed (2026-12-25).** With the script approved line by
+line before recording, the next versions needed only voice fixes, and the fifth was published.
+- "Robotic" was partly the writing: short choppy sentences. Long flowing ones, plus a calmer
+  setting of the same voice, fixed it. Ask for a narration Giga likes and copy its rhythm only.
+- Don't pitch or slow a voice sample to make it sound older; Giga heard it at once as "weird".
+- The same name came out differently between lines. Respell names for the voice, and compare the
+  sounds of every occurrence with a phoneme recogniser; a word-level check passes both versions.
+- To fix a few lines, re-record only those and prove the rest are identical files.

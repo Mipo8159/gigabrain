@@ -45,3 +45,9 @@ session is tried. If the check isn't possible, say "unchecked" on that step.
 **Signal:** about to write "move", "click", "open", "run this file" for Giga.
 **Next time:** one read per step, then write the step with the real label.
 Related: [[sql-handed-to-a-human-to-run]], [[outward-claims-carry-their-proof]].
+
+**Say what the right place looks like (2026-12-25).** Step 1 of an upload guide said to switch
+account, but not how to see that it had worked. The file went to the wrong account and had to be
+uploaded again; a screenshot caught it before publishing. When one login holds several accounts or
+environments, make the first step a visible check ("the logo next to the bell must be X; if it is
+your photo, stop"), and ask for a screenshot before the step that can't be undone.

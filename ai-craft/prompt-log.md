@@ -504,3 +504,8 @@ The goal is to *see* your own patterns change over the months.
 - Before: "the text could be done a little bit more intriguing, I would say, and more relevance to the One Ring. Also, the paintings could be a little bit more sharper. Could you try it?"
 - After: "Make version 2 of the short. Keep the pace, look and captions of version 1. Change the story: open with 'Did you know Tolkien's ring was not the first?', tell the old legend in order, then list 3 resemblances. Show me the script first. Done when I have approved the script and I like the video more than version 1."
 - Why: "intriguing" can mean many things, and nothing said what to keep. The example opening line came only after the version was built; in the first prompt it would have saved a full version. Claude's gate should have shown a script too.
+
+### 2026-12-25 — "I don't want those 2 mixed up. But I really like the experience to be saved"
+- Before: "Do I need to retro this session and write 2 kind of approaches for each? Because I don't want those 2 mixed up. But I really like the experience to be saved."
+- After: "Save how we made this video so that a new session can make the next one. One part shared, one part per channel. Done when a fresh session that reads only those files writes a script in the right style and can start production without touching the first video's files."
+- Why: the goal and the limit (saved, not mixed) were already clear, and that shaped the answer. The missing part was the test. Adding it exposed the wrong end card and the missing folders before the second project started.
