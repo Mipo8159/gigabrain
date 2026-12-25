@@ -548,3 +548,8 @@ The goal is to *see* your own patterns change over the months.
 - Before: "Do I need to retro this session and write 2 kind of approaches for each? Because I don't want those 2 mixed up. But I really like the experience to be saved."
 - After: "Save how we made this video so that a new session can make the next one. One part shared, one part per channel. Done when a fresh session that reads only those files writes a script in the right style and can start production without touching the first video's files."
 - Why: the goal and the limit (saved, not mixed) were already clear, and that shaped the answer. The missing part was the test. Adding it exposed the wrong end card and the missing folders before the second project started.
+
+### 2026-12-25 — "Remove all the tests … make the build as lightweight as we can"
+- Before: "Remove, yes. Remove all the tests. Since we are already approaching to the finish, we can clean up as much as we can to make the build as lightweight as we can."
+- After: "Delete the test orders and test products from my local database; keep the test scripts. Then make the Docker images smaller without changing features. Back up first. Done when you show me sizes before and after and the smoke test still passes."
+- Why: "tests" could mean the data or the scripts, and there was no git history to undo a wrong guess. The scripts were never in the build, so deleting them would have saved nothing and removed the only automatic check on orders.
