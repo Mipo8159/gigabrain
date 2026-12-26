@@ -553,3 +553,8 @@ The goal is to *see* your own patterns change over the months.
 - Before: "Remove, yes. Remove all the tests. Since we are already approaching to the finish, we can clean up as much as we can to make the build as lightweight as we can."
 - After: "Delete the test orders and test products from my local database; keep the test scripts. Then make the Docker images smaller without changing features. Back up first. Done when you show me sizes before and after and the smoke test still passes."
 - Why: "tests" could mean the data or the scripts, and there was no git history to undo a wrong guess. The scripts were never in the build, so deleting them would have saved nothing and removed the only automatic check on orders.
+
+### 2026-12-26 — "Tell me how to purchase, rent a droplet and what size"
+- Before: "Tell me how to purchase, rent a droplet and what size of the droplet would be appropriate. I do not want to overbuy something, but at the same time I do not want to completely bloat the server."
+- After: "Put the shop live on one server. Everything together, including photo storage and backups, may cost at most $15 a month. Measure memory use first, then pick the size. Done when the shop and admin open over HTTPS on the real domain, a photo uploaded in the admin shows in the shop, and I have a table of monthly costs."
+- Why: "do not overbuy" had no number, so storage was designed around a $5/month plan and changed halfway through. The photo test in the done-line is also the one check still open at the end.

@@ -61,3 +61,11 @@ sprint), first reconstruct why; put "the lead's reason" in "what would change my
 Giga also uses the "clarify" option in `AskUserQuestion` rather than pick a
 weak option. Treat a rejected question batch as "the framing is wrong", not
 "ask again louder". Goes with [[working-style-interview-then-autonomous-loop]].
+
+**A recurring cost needs its cheapest credible rival in the same message (2026-12-26).** For a
+small client's shop, Claude walked Giga to the form for a $5/month storage plan. Giga stopped there
+("any other better choices?"), and a provider with a free tier that covered the need replaced it, which
+meant changing the config and docs that were already written. **Signal:** a step makes Giga or a client pay
+monthly. **Next time:** before building around it, give the all-in monthly total, the cheapest option that
+still fits, and what it gives up. When Giga declines a paid safety net (backups), state the risk once, record
+it as open, and move on.

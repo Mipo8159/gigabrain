@@ -51,3 +51,9 @@ account, but not how to see that it had worked. The file went to the wrong accou
 uploaded again; a screenshot caught it before publishing. When one login holds several accounts or
 environments, make the first step a visible check ("the logo next to the bell must be X; if it is
 your photo, stop"), and ask for a screenshot before the step that can't be undone.
+
+**After a mid-setup provider change, re-check every value by its effect (2026-12-26).** Storage moved to
+another provider halfway through a setup. The server's env file still had the old endpoint, and the public
+address held the API address. The site was up, so nothing looked wrong. **Next time:** list each setting that
+changes with what the right value looks like, then prove it from the running app (host names only,
+a login to the bucket, a CORS preflight), never by printing the file.
