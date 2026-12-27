@@ -126,3 +126,12 @@ with `SELECT … FOR UPDATE; pg_sleep(3)` in a psql session, fire both requests,
 are still pending, release, then assert the outcome. Mutation run: lock removed → 500
 from the CHECK constraint → test red. For concurrency claims, force the overlap; don't
 hope for it.
+
+**A speed test rewards a broken guard** (2026-12-28, side project): a new "show the
+controls once the neighbouring videos are ready" rule measured 3 s instead of 9. It was
+fast because the guard skipped every unstarted video: a media element with no loaded
+source reports the same state as a missing file. The clue was a slow *first click*; more
+buffering did not help, so the state was traced instead of tuned, and a reviewer found the
+same bug on its own. Rule: when a change makes something appear sooner, also assert the
+promised condition at the moment it appears (all N ready, count printed), and use the
+control in every direction. A number that beats the forecast is a reason to look.

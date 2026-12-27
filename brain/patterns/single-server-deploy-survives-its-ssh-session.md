@@ -19,7 +19,12 @@ All were fixed, then proven on an isolated copy of the stack.
    let CI follow the log.
 2. Take the DB dump first; no dump, no deploy.
 3. Probe real pages, not only container health. Only after that, copy images' tags and stack
-   files to `good/`. Rollback uses `good/`, not "the previous one".
+   files to `good/`. Rollback uses `good/`, not "the previous one". The probe's own
+   success test must match the *real* production response: 2026-12-27 a go-live auto-
+   switched-off because the check accepted only `200` while a product URL legitimately
+   `301`-redirects — a healthy deploy rolled itself back on a false alarm. Follow redirects
+   or accept the real status set, and confirm the "failing" response also occurs with the
+   change off before treating it as a fault.
 4. Rehearse on a copy: new version crashes, home page returns 500, a setting is
    missing, the SSH client is killed, the DB is down, an image doesn't exist.
 5. Put the switch that turns deploys on (a repo variable) last, and say plainly that

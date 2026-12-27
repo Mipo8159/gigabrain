@@ -38,6 +38,13 @@ creating a ticket which does not match reality" (Giga, 2026-10-22). Hits since:
   asked to extend, and both got posted. A "since X" claim needs the oldest failing record,
   the last success, and the store's retention named; and the claims pass covers the words
   Giga brings, not only Claude's.
+- 2026-12-27 (a number the user relays to a client): a monthly hosting cost was quoted and
+  re-quoted ($40 → $55 → $70 → $95...), each revision better-measured than the last. Giga:
+  "you're giving me way too much untrue information… my reputation is ruining with the client."
+  The churn itself was the harm, not any single figure. Rule: a cost/size estimate someone will
+  pass on is withheld until a full measurement window exists, then given once as a **range with
+  its window named** ("~$70–95/mo, on one busy day; confirm after a full day"), never a point
+  estimate you will revise. Serial accuracy reads as unreliability.
 - 2026-12-21 (work to pick up): while suggesting backlog tickets, two claims went out
   before any check: "both unassigned" for two tickets, and three findings offered as
   "yours to grab" whose own description said another team owned them. A third,
@@ -188,3 +195,9 @@ Related: [[giga-wants-argued-recommendations]], [[fact-check-generated-knowledge
   the carrying message was re-sent, not when the token was issued. Checked instead with
   counts on which signing key the gateway actually accepted since the rotation (0). A date
   on a record proves when the record was written, nothing about the thing inside it.
+
+- 2026-12-28 (cost figure for a client, the shape that ended the churn): three numbers, not
+  one: fixed price, normal month with measured traffic, and all listed problems in one month.
+  Name what cannot be capped, and the volume needed to repeat the last scare ("$1,300 needs
+  19x today's traffic"). Two setups' fixed prices were still read as "calm day and busy day",
+  so say that size and traffic are separate things. A script recomputes the totals.
