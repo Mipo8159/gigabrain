@@ -116,3 +116,11 @@ line before recording, the next versions needed only voice fixes, and the fifth 
 - The same name came out differently between lines. Respell names for the voice, and compare the
   sounds of every occurrence with a phoneme recogniser; a word-level check passes both versions.
 - To fix a few lines, re-record only those and prove the rest are identical files.
+
+**The speech and language checks at scale (2026-12-27, 1 lesson → 30).** Reviewer agents, one
+per block of lessons, found roughly 100 problems the layout checker had passed. Tell them to look for:
+- test questions with two right answers;
+- a foreign word that sounds like a word of the narration language: let the foreign voice say it.
+Speech recognition on 841 clips flagged 65, almost all homophones or names. Rerunning the 17
+suspicious ones on a stronger model cleared 12, so do that before re-recording anything. Say
+plainly in the handover that no native speaker has read or heard it.

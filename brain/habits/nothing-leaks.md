@@ -115,3 +115,11 @@ session, Giga copies the header value (with or without the `Bearer ` prefix) and
 Only the length is shown. Claude reads it with `$(cat ~/.<name>_token)` inside each command and never echoes it.
 A 401 means re-copy and re-run; the file is removed with `rm` at sign-off (put it in the retro reply).
 `export` via a `!` command does not survive into Claude's later Bash calls, so use a file.
+
+**A login switch mid-session changes the boundary (2026-12-27).** A personal project started on
+the work account and moved to the personal one to publish. From that moment, routine reads count
+too: `/retro` normally skims missed sessions and client lesson files, and work transcripts can
+hold live data. On the personal account, skip those, name them in the reply, and leave them for a
+retro on the work account.
+**Signal:** `/login` in the session, or "this session belongs to another account".
+**Next time:** check which account is active before reading any transcript from another project.

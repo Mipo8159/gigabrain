@@ -558,3 +558,8 @@ The goal is to *see* your own patterns change over the months.
 - Before: "Tell me how to purchase, rent a droplet and what size of the droplet would be appropriate. I do not want to overbuy something, but at the same time I do not want to completely bloat the server."
 - After: "Put the shop live on one server. Everything together, including photo storage and backups, may cost at most $15 a month. Measure memory use first, then pick the size. Done when the shop and admin open over HTTPS on the real domain, a photo uploaded in the admin shows in the shop, and I have a table of monthly costs."
 - Why: "do not overbuy" had no number, so storage was designed around a $5/month plan and changed halfway through. The photo test in the done-line is also the one check still open at the end.
+
+### 2026-12-27 — "Could you add 4 more lessons to that course?"
+- Before: "There's one lesson only that we added. Could you add 4 more lessons to that course? And I am expecting that the guy that has the link for it will automatically see next 4 lessons."
+- After: "Add days 2–30 to the English course, same flow as day 1. Build 2–5 first, then the rest. Check now that you can update my friend's page <link>; if not, tell me which login you need before you start. Done when that link shows 30 lessons in a private window, every lesson passes the phone and desktop checks, and you list what no person has checked."
+- Why: naming what the friend must see was a strong done-line. The full size (30, not 5) came in a second prompt, and the link and its account were settled late, so the publish waited for a login switch at the end.

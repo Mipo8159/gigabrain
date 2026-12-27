@@ -29,3 +29,15 @@ Cost: about 6 more prompts and a copy moved to a personal account, a move Giga t
 
 **Next time:** put "opens without a login in a private window" in the done-line, and test it
 before the first page of content. See [[outward-claims-carry-their-proof]].
+
+**Updating a page that is already shared (2026-12-27).** 29 lessons were added to the course
+and had to reach the friend at the same link. The build was signed in to the work account; the
+page belonged to the personal one, so each access check answered "not found" and the publish
+waited at the end for a login switch.
+- "Not found" on a page Giga says exists usually means the wrong account, not a missing page.
+  Probe write access to the target **before** the build, and hand over the login steps then.
+- Don't publish a second copy on the account that works: the friend's link would not change.
+- Before overwriting, compare the live files with the local copy by hash (nothing of Giga's
+  lost); after publishing, compare again. Upload assets first and the page last, so visitors
+  never meet a half-updated page.
+- The signed-out look stays with Giga: the host's bot check stops an automated browser.
