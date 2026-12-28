@@ -567,3 +567,8 @@ The goal is to *see* your own patterns change over the months.
 - Before: "compare, then they are identical to my eyes. If you can evaluate this fix as solid and without any major risks associated with it, just deploy it, whatever makes it faster."
 - After: "The lighter video is approved. Build the final slider and deploy it only if: arrows come at least 3 s sooner on computer and phone, every video is ready when they appear, clicks forward and back play within 0.5 s, and undo is one command. If one fails, do not deploy; show me the numbers."
 - Why: the condition was good and it did stop two bad versions. But "whatever makes it faster" pointed at the 3 s version, which was fast only because it skipped the check. Naming the click limit makes the right version win.
+
+### 2026-12-28: "Please help me understand whether this is possible, and if it is, we should do it"
+- Before: "All we need to do is to restore the data for the past couple of days that we have lost … in very precise manner, so we do not break anything … if it is, we should do it, because that woman is one of the customers that are waiting."
+- After: "Restore the missing days into the live database. Rehearse on a copy first, with an undo. Before the live import, tell me what staff can click the moment the rows appear, and give me the message for them. Done when counts and totals match the old backup, existing orders are unchanged, and the waiting customer has exactly one order."
+- Why: the goal, the reason and the care were clear, and the import itself was right. "Exactly one order" was the real result, and it was in nobody's done-line: staff clicked both of the customer's payments 11 minutes later.

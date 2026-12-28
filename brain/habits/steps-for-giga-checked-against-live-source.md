@@ -57,3 +57,8 @@ another provider halfway through a setup. The server's env file still had the ol
 address held the API address. The site was up, so nothing looked wrong. **Next time:** list each setting that
 changes with what the right value looks like, then prove it from the running app (host names only,
 a login to the bucket, a CORS preflight), never by printing the file.
+
+**Links are steps too: read the page, not the status (2026-12-28).** Claude guessed a vendor's contact address, saw 200 and an
+empty title, and sent it; Giga got "404 - Page Not Found" and asked if it was the right company at all. Take links from the site's
+own menu, check that the page's text has what you promise, and name the company once with each address's job
+("same company: this one is for contact, that one is the login") before sending a second address.

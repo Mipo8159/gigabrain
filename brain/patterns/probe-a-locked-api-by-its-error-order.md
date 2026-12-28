@@ -34,6 +34,13 @@ No new service was needed to test; one `curl` from the allowed host was enough.
    header, so it gives a "malformed header" error, and curl may treat the key
    as a hostname (DNS lookup). Retype with straight quotes before running.
 
+**The decoy can also show that you learned nothing (2026-12-28).** An empty test message to a messaging API gave
+"blank message", which Claude recorded as "login accepted". Later the same request with **no login at all** gave the same answer:
+the content check runs before the login check. That false "accepted" hid a real outage for hours. Always send the
+no-login and wrong-login versions next to the real one; if all three answers match, the test says nothing about the
+login. Some APIs also use one code for "wrong password or blocked address": then only the vendor can tell which,
+so ask them that exact question instead of guessing.
+
 **Signal:** "check this API key / token", a 401/403 from a client or vendor API, "is this token expirable".
 **Next time:** run the 4-request matrix above first, then answer validity, access and expiry as three separate facts.
 Related: [[vendor-ip-lists-label-direction-from-their-side]], [[pii-api-data-profile-then-export]].
