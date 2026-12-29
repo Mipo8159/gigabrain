@@ -67,6 +67,11 @@ the bastion user), so the line should have been filled in from the start.
    Use a hidden prompt inside the command instead: `read -rs "T?token: " && echo && <check
    the token with a 200/401 curl> && <use $T>; unset T` (zsh syntax), run in Giga's own
    terminal. Print only length/prefix-free checks, never the value.
+   2026-12-30, Claude broke this rule again: a `$(pbpaste)` line sent its own text as the
+   token (a 400 JSON parse error). What worked with `!`: a script that is started first, polls
+   the clipboard until a token-shaped value appears, accepts the browser's "Copy as cURL",
+   passes it to curl on stdin and never prints it. Test it with a fake token and a local
+   server before handing it over.
 
 A leading space before `!` sends the line as a plain prompt and nothing runs (2026-11-06). If a `!` line arrives as text with no stdout, say it didn't run, then run it only because Giga asked.
 

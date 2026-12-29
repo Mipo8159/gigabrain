@@ -82,3 +82,13 @@ gateway trace. **Next time:** before designing an outside-in negative test, read
 allow rules for that token type (or look at one gateway trace for the first 403). If the caller
 type cannot reach the route, record the refusal as the staging result, keep the negative case
 in unit tests, and test the normal path from live traffic instead.
+
+2026-12-30, one URL gave a 403 from three different layers in one evening: the CDN firewall
+(caller not on the VPN), the gateway's audience rule, and the service's own new check. Only
+the last one proved the change. Claude's first test printed the status code alone, so any of
+the three would have looked like a pass.
+**Next time:** in a negative test, print the body as well as the code, know the exact text the
+service returns (even spacing: `{"message": "x"}` vs `{"message":"x"}`), and call it proven
+only when the service's own log has the refusal line. First show that a call reaches the
+service at all (no token gives its 401). The same firewall page also explains CI end-to-end
+tests that fail everywhere: hosted runners are not on the allowlist.

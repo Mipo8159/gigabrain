@@ -143,3 +143,21 @@ before the execute job's.
   PR's. Compare names, not counts, and check which checks are required.
 **Signal:** "check these PRs", "does any need updating?", "is this red ours?".
 **Next time:** run both before answering, and name who has to agree the merge order.
+
+## "Blocked" with every required check green, and a deploy that never starts (2026-12-30)
+
+- **Unresolved review comments can block a merge the API can't explain.** `mergeStateStatus` was
+  `BLOCKED` with the approval and the only required check green, and the ruleset said thread
+  resolution was not required. The merge box said "All comments must be resolved". Claude had
+  called that open thread "not blocking". Look at `reviewThreads { isResolved }` and the merge
+  box text before saying what blocks a merge.
+- **A merged deploy can sit behind an older run.** With one concurrency group per branch, an older
+  `main` run still waiting on an environment approval keeps the new run `pending`. Check
+  `gh run list --branch main --status waiting` *before* the merge. If the old run's production
+  jobs are done, cancelling it is the clean way out. Approving releases only one matrix batch
+  (`max-parallel`) at a time and can redeploy old code.
+- **Fixing a shared workflow has two steps:** merge, then move the tag the callers pin. Afterwards
+  use "Re-run all jobs", and confirm the new commit in the run's `referenced_workflows`.
+
+**Signal:** "approved and green but blocked", or a merge whose deploy shows `pending`.
+**Next time:** read the threads and the waiting runs first, then answer.
