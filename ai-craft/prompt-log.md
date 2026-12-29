@@ -572,3 +572,8 @@ The goal is to *see* your own patterns change over the months.
 - Before: "All we need to do is to restore the data for the past couple of days that we have lost … in very precise manner, so we do not break anything … if it is, we should do it, because that woman is one of the customers that are waiting."
 - After: "Restore the missing days into the live database. Rehearse on a copy first, with an undo. Before the live import, tell me what staff can click the moment the rows appear, and give me the message for them. Done when counts and totals match the old backup, existing orders are unchanged, and the waiting customer has exactly one order."
 - Why: the goal, the reason and the care were clear, and the import itself was right. "Exactly one order" was the real result, and it was in nobody's done-line: staff clicked both of the customer's payments 11 minutes later.
+
+### 2026-12-29: "make the charts a little bit more appealing to the eyes"
+- Before: "Could you make 2 languages? … Georgian language should be the higher priority. And also try to make the charts a little bit more appealing to the eyes, easy to spot, easy to understand … Keep it minimalistic … I need it to look professional."
+- After: "Georgian first, English by a switch. Make it look like <link or picture of a page I like>. In 5 seconds on my phone I must see today's sales, orders and visitors, and what got worse. Find free skills for it, show me one table, import after my yes. Done when I see pictures for phone and computer in both languages and I have read the Georgian text."
+- Why: the priority and "minimalistic" were useful. "Appealing" cannot be checked, but one example page and a 5-second question can.

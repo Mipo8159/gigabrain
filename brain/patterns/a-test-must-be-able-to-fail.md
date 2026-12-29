@@ -135,3 +135,9 @@ buffering did not help, so the state was traced instead of tuned, and a reviewer
 same bug on its own. Rule: when a change makes something appear sooner, also assert the
 promised condition at the moment it appears (all N ready, count printed), and use the
 control in every direction. A number that beats the forecast is a reason to look.
+
+**New tests that all pass at once: put each old bug back** (2026-12-29, side project): after
+ten review findings were fixed, 19 new page checks passed on the first run. Six old bugs were put back
+one at a time in a copy: five were caught, one ("false alarms on small numbers") was not,
+because the test data held no product that could trigger it. Copies on different ports ran
+three at a time, so the whole proof took under two minutes.
