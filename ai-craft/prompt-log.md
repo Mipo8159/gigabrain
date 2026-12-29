@@ -577,3 +577,8 @@ The goal is to *see* your own patterns change over the months.
 - Before: "Could you make 2 languages? … Georgian language should be the higher priority. And also try to make the charts a little bit more appealing to the eyes, easy to spot, easy to understand … Keep it minimalistic … I need it to look professional."
 - After: "Georgian first, English by a switch. Make it look like <link or picture of a page I like>. In 5 seconds on my phone I must see today's sales, orders and visitors, and what got worse. Find free skills for it, show me one table, import after my yes. Done when I see pictures for phone and computer in both languages and I have read the Georgian text."
 - Why: the priority and "minimalistic" were useful. "Appealing" cannot be checked, but one example page and a 5-second question can.
+
+### 2026-12-29 — "let us construct the video, and I'll review it alltogether"
+- Before: "let us construct the video, and I'll review it alltogether"
+- After: "Build the second video from this script. Keep from the first one: a famous name in the first sentence and one main line. All pictures must be new. Done when it passes those three and the usual checks; then I review the whole thing."
+- Why: the three limits arrived only after version 1 was finished, and cost a full rebuild. The feedback prompt that followed was a model one: three numbered problems, each with its reason, and a done-line. It gave an approved version in one round. Claude should also have checked the script against its own notes, where two of the three were already written.

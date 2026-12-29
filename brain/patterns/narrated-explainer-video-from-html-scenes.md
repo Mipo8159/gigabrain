@@ -124,3 +124,14 @@ per block of lessons, found roughly 100 problems the layout checker had passed. 
 Speech recognition on 841 clips flagged 65, almost all homophones or names. Rerunning the 17
 suspicious ones on a stronger model cleared 12, so do that before re-recording anything. Say
 plainly in the handover that no native speaker has read or heard it.
+
+**A follow-up video must pass the list that made the first one liked (2026-12-29).** The second
+story video opened on an unknown character, to avoid repeating the first one's formula. That broke
+a rule already written down ("open with something famous"). Verdict: "it's hard to notice who is
+the story referring to", old pictures "rewritten inside", too many side details. The remake was
+approved in one round.
+- Before recording, check the script line by line against the saved "what Giga likes" list. If a
+  new goal (variety, a platform rule) conflicts with it, vary the middle or the look, not the opening.
+- New video, new pictures: compare file hashes with earlier videos, and use each picture once.
+- To make a likeness vivid, pair every step: same beat on both sides, one colour per side, name
+  labels, split screens.
