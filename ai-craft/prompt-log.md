@@ -587,3 +587,8 @@ The goal is to *see* your own patterns change over the months.
 - Before: "deployed, watch the production deployment, and tell me the numbers, deviations of the charts, if any, arises."
 - After: "I merged it. First check that production really has the new version. Then watch it until 30 minutes after the deploy ends: errors, p95, p99 and traffic, against the hour before and the last deploy. Tell me at once if something leaves its range, and finish with one verdict and what you could not check."
 - Why: asking for numbers *and* deviations was a good output line. But "deployed" was really "merged": production was still waiting for an approval. An end time and a baseline were missing, so Claude had to pick both.
+
+### 2026-12-30: "first challenge the requirements of the ticket"
+- Before: "challenge the requirements of the ticket, because … we have created those security tickets in kind of condition of a shock … might be already resolved … if you still find this relevant, let's work on it."
+- After: "Check each claim in this ticket against today's code, production counts and related tickets. Give me a table: claim, what you found, still needed or not. If the core is still needed, finish it. Done when staging shows the new log line and no token, and you have named what I must do by hand."
+- Why: this was the best prompt of the session. It gave a reason to doubt and a condition to continue, and half of the ticket turned out to be out of date. The missing part was what "finished" looks like on staging, which later took most of the back-and-forth.

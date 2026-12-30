@@ -76,3 +76,14 @@ had been run.
 access log (find the field names with `keyset()` first), and count the requests
 against the checklist. A missing span proves nothing until a request known to
 have succeeded shows up in the same data.
+
+**Zero hits needs a line you know is there (2026-12-30/31, a work repo):** a
+leak fix was checked on staging by counting token lines: 0. The query could
+never have found one. Staging's console output was not sent to the monitoring
+tool at all (production's was), and the leak was in console output. The ticket's
+own acceptance check had the same hole. What settled it was a count-only script
+on the raw log store that first had to find the new summary line (1), and only
+then counted tokens (0). Two UI recipes before that could not have reached the
+code either: a bad token stops the wizard one step earlier.
+**Next time:** a "0 bad lines" check ships with a "≥ 1 good line" check from the
+same source, and prints NOT PROVEN when the good line is missing.
