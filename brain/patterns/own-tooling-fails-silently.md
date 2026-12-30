@@ -94,3 +94,11 @@ Related: [[test-guards-against-innocent-lookalikes]], [[incremental-export-curso
 - Skip lists and allow lists key on stable attributes (subject, path), never a
   commit hash: a history rewrite (author-email fix) changed the hash and a
   replay gate turned red on the commit it was meant to skip.
+
+**2026-12-31 (a health check that could not see errors):** a deploy-watch script counted 5xx by
+an old telemetry field name. The service had since upgraded its telemetry library, which renamed
+the status-code field, so the check read 0.00% whatever happened. Its self-test passed, because
+it only forced the latency alert. The clue was a value too clean to be true: 0 errors of *any*
+kind in 109k requests. Rules: before a watch, count how many rows carry the field you filter on
+(coverage near 100%, else "blind", not "healthy"); the self-test needs one planted fault per
+alert type; after a telemetry upgrade, re-check every script that reads its field names.

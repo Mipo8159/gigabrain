@@ -111,3 +111,11 @@ not-before date, so a full weekday of real traffic passes first.
 
 **Repeat (2026-12-21):** a teammate reported "function X fails every day with 401 since the move". Two aggregate counts settled it in minutes: the old stack's twin function logged the same 401 pattern before the move, and the gateway logs showed every caller was external with no token: the gateway's own live test (which expects 401 from every service root) plus internet scanners. The "failure" was the auth check working, counted as an error only because the handler rethrows. Before acting on someone else's "since the change", check the pre-change twin and facet the callers (source, user agent family, token present).
 
+**2026-12-31 (a window that hid the spike):** a deploy with no service-code change. The watch's
+5-minute windows showed p99 at 41-45 ms during the container swap (normal: 8-15 ms). One-minute
+buckets showed a single minute at about 3.3 s. The previous deploy of the same service, a week
+earlier, had the same one-minute spike, so it belongs to the rollout and not to the change.
+Rules: read the rollout itself in 1-minute buckets, facet by container to separate old from new,
+and take the **previous deploy of the same service** as the baseline for the swap minutes (last
+week's same clock time only covers the minutes after it). A spike that repeats on every deploy is
+its own finding: report it separately from the verdict on the change.

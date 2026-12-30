@@ -582,3 +582,8 @@ The goal is to *see* your own patterns change over the months.
 - Before: "let us construct the video, and I'll review it alltogether"
 - After: "Build the second video from this script. Keep from the first one: a famous name in the first sentence and one main line. All pictures must be new. Done when it passes those three and the usual checks; then I review the whole thing."
 - Why: the three limits arrived only after version 1 was finished, and cost a full rebuild. The feedback prompt that followed was a model one: three numbered problems, each with its reason, and a done-line. It gave an approved version in one round. Claude should also have checked the script against its own notes, where two of the three were already written.
+
+### 2026-12-31: "deployed, watch the production deployment, and tell me the numbers"
+- Before: "deployed, watch the production deployment, and tell me the numbers, deviations of the charts, if any, arises."
+- After: "I merged it. First check that production really has the new version. Then watch it until 30 minutes after the deploy ends: errors, p95, p99 and traffic, against the hour before and the last deploy. Tell me at once if something leaves its range, and finish with one verdict and what you could not check."
+- Why: asking for numbers *and* deviations was a good output line. But "deployed" was really "merged": production was still waiting for an approval. An end time and a baseline were missing, so Claude had to pick both.
