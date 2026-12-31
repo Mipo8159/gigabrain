@@ -76,3 +76,14 @@ pages and every product page with a missing price. Before recommending a version
 control, and compare with the live site. For a short-lived stopgap, keep the major version
 the code already runs on. **Signal:** "do we need the exact version?" **Next time:** crawl
 first, recommend after.
+
+**A payment provider rejects your own test account (2026-12-31):** send the identical
+request through the provider's public demo account as the control, and vary amount and
+method on yours. Read which layer answers: "invalid signature" is a wrong key; a page that
+opens with your shop's name and then says "merchant configured incorrectly" is account
+setup, which only the provider can fix. Hand them the request ids and stop retrying.
+Also read the provider's go-live conditions *before* ordering the steps: here they wanted
+the finished site and test payments (card and both phone wallets) before live mode, so
+"wait for activation, then install" was backwards. Copy the way the live server runs the
+code too (separate worker process or inside the web server), not only its version.
+**Signal:** "did I give you a wrong key?" **Next time:** demo account first, then answer.

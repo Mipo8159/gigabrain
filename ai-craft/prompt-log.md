@@ -592,3 +592,7 @@ The goal is to *see* your own patterns change over the months.
 - Before: "challenge the requirements of the ticket, because … we have created those security tickets in kind of condition of a shock … might be already resolved … if you still find this relevant, let's work on it."
 - After: "Check each claim in this ticket against today's code, production counts and related tickets. Give me a table: claim, what you found, still needed or not. If the core is still needed, finish it. Done when staging shows the new log line and no token, and you have named what I must do by hand."
 - Why: this was the best prompt of the session. It gave a reason to doubt and a condition to continue, and half of the ticket turned out to be out of date. The missing part was what "finished" looks like on staging, which later took most of the back-and-forth.
+### 2026-12-31: "We need to be 100% bulletproof sure"
+- Before: "need to know … 100% bulletproof sure … We are not allowed to [break] this up … proofs in numbers."
+- After: "Prove the new payment method on a copy that matches the live server. Done when: at least 500 random checkouts give exactly one order per paid one and none for the rest, the old bank's messages are unchanged, undo is rehearsed, and you list what cannot be proven without real money."
+- Why: "proofs in numbers" was the strongest phrase of the session: it led to the mass test and exposed that the copy ran the code differently from the live server. Naming the number and the unprovable part up front would have brought both before the first "ready".
