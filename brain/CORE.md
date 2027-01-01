@@ -3,8 +3,8 @@
 Source of truth: `~/projects/gigabrain` (private repo `gigabrain`). This file
 is the short part, always loaded. Each rule names the longer entry that
 explains it. **Budget: ≤120 lines and
-≤1,200 tokens** (`bin/budget.py` fails above either). If a new rule doesn't
-fit, an old one has to earn its place or leave.
+≤1,200 tokens** (`bin/budget.py` fails above either). No room for
+a new rule? An old one leaves.
 
 ## Working with Giga
 
