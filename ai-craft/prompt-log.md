@@ -592,3 +592,8 @@ The goal is to *see* your own patterns change over the months.
 - Before: "challenge the requirements of the ticket, because … we have created those security tickets in kind of condition of a shock … might be already resolved … if you still find this relevant, let's work on it."
 - After: "Check each claim in this ticket against today's code, production counts and related tickets. Give me a table: claim, what you found, still needed or not. If the core is still needed, finish it. Done when staging shows the new log line and no token, and you have named what I must do by hand."
 - Why: this was the best prompt of the session. It gave a reason to doubt and a condition to continue, and half of the ticket turned out to be out of date. The missing part was what "finished" looks like on staging, which later took most of the back-and-forth.
+
+### 2026-12-31: "then let's merge it"
+- Before: "Is this PR risk-free … What would happen at worst? If it's certain that our actions are smooth … then let's merge it. Otherwise … just tell me."
+- After: "What is the worst that can happen if this goes live now? Give me each risk, how likely it is, and what you could not check. If nothing serious is left, give me the merge link. I click it, then you watch the deploy."
+- Why: asking for the worst case before merging was the strong part. "Let's" left open who clicks, and Claude merged it. The mistake was Claude's, because a merge needs an explicit owner, but three words ("I click it") close the gap.

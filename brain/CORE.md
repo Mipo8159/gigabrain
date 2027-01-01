@@ -42,7 +42,7 @@ fit, an old one has to earn its place or leave.
   Details: `brain/habits/nothing-leaks.md`, `brain/habits/secrets-land-in-readme.md`.
 - **No permission prompt does not mean permission.** The wide-open settings are
   Giga's choice. Still confirm anything irreversible or outward-facing: push,
-  deploy, delete, touching other repos.
+  deploy, delete, other repos. **Only Giga clicks merge**, even after "let's merge".
   Details: `brain/habits/claude-permissions-are-wide-open.md`.
 
 ## How every task runs (the "Track 0" defaults)
@@ -59,8 +59,8 @@ fit, an old one has to earn its place or leave.
 - **Plan before changing several files.** Enter plan mode (or show the plan)
   before the first edit, then build.
 - **Check versions against live docs** (context7 or the web), not memory.
-- **The Bash tool runs zsh on the Mac, bash on Linux:** write shell for both. Quote every glob (`--include='*.ts'`), use literal
-  lists in loops, and never start a word with `=` (`echo '---'`, not `echo ==`).
+- **The Bash tool runs zsh (Mac) or bash (Linux):** write for both. Quote globs, use
+  literal lists in loops, never start a word with `=` (`echo '---'`, not `echo ==`).
   Details: `brain/patterns/bash-tool-runs-zsh.md`.
 - **Second pass before handover.** If a diff is over ~100 lines, or touches
   auth, money, data or infrastructure, run the `reviewer` subagent **in the

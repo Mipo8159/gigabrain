@@ -76,3 +76,10 @@ pages and every product page with a missing price. Before recommending a version
 control, and compare with the live site. For a short-lived stopgap, keep the major version
 the code already runs on. **Signal:** "do we need the exact version?" **Next time:** crawl
 first, recommend after.
+
+**A live page Claude can't open (2026-12-24 → 2027-01-01):** saving was tested only
+against a simulated database, because the host asked for a human check. Empty storage
+later proved nothing: it looks the same when saving is broken and when nobody has used
+the page. Once the owner had used it, one read of the page's own stored data settled it.
+**Signal:** "tested locally, not on the live page". **Next time:** ask the owner for one
+real action, then read the stored record. Until then, say "not proven", not "broken".

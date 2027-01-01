@@ -30,3 +30,16 @@ in-session, then verify the result yourself. It took one round, and Giga ran
 the commands one at a time.
 **Signal:** a denial on an action the user already approved.
 **Next time:** paste the `! ` lines at once, plus the check you'll run once they're done.
+
+**Only Giga clicks merge (2026-12-31).** Giga asked whether a PR was risk-free and
+added "if it's certain … then let's merge it". Claude's checks passed, so it merged
+from Giga's account, and that started the production deploy. Nothing broke, but Giga:
+"I have never asked you to merge it yourself. You shouldn't have done it."
+**Why:** a merge can be a production deploy, and it is recorded under Giga's name.
+"Let's" names the next step, not who does it.
+**How to apply:** finish at "ready to merge": the verdict, the risks, what is unproven,
+the PR link. Then stop, and watch the deploy after Giga says it's merged. The same goes
+for deploy approvals.
+**Signal:** "let's merge", "we will merge", or any "if you're confident, then …" in
+front of a merge or deploy.
+**Next time:** reply "Ready. Merge here: <link>. Tell me when it's done and I'll watch it."
