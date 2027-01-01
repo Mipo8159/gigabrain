@@ -597,3 +597,8 @@ The goal is to *see* your own patterns change over the months.
 - Before: "Is this PR risk-free … What would happen at worst? If it's certain that our actions are smooth … then let's merge it. Otherwise … just tell me."
 - After: "What is the worst that can happen if this goes live now? Give me each risk, how likely it is, and what you could not check. If nothing serious is left, give me the merge link. I click it, then you watch the deploy."
 - Why: asking for the worst case before merging was the strong part. "Let's" left open who clicks, and Claude merged it. The mistake was Claude's, because a merge needs an explicit owner, but three words ("I click it") close the gap.
+
+### 2026-12-31: "We need to be 100% bulletproof sure"
+- Before: "need to know … 100% bulletproof sure … We are not allowed to [break] this up … proofs in numbers."
+- After: "Prove the new payment method on a copy that matches the live server. Done when: at least 500 random checkouts give exactly one order per paid one and none for the rest, the old bank's messages are unchanged, undo is rehearsed, and you list what cannot be proven without real money."
+- Why: "proofs in numbers" was the strongest phrase of the session: it led to the mass test and exposed that the copy ran the code differently from the live server. Naming the number and the unprovable part up front would have brought both before the first "ready".

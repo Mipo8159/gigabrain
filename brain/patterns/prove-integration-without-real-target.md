@@ -83,3 +83,14 @@ later proved nothing: it looks the same when saving is broken and when nobody ha
 the page. Once the owner had used it, one read of the page's own stored data settled it.
 **Signal:** "tested locally, not on the live page". **Next time:** ask the owner for one
 real action, then read the stored record. Until then, say "not proven", not "broken".
+
+**A payment provider rejects your own test account (2026-12-31):** send the identical
+request through the provider's public demo account as the control, and vary amount and
+method on yours. Read which layer answers: "invalid signature" is a wrong key; a page that
+opens with your shop's name and then says "merchant configured incorrectly" is account
+setup, which only the provider can fix. Hand them the request ids and stop retrying.
+Also read the provider's go-live conditions *before* ordering the steps: here they wanted
+the finished site and test payments (card and both phone wallets) before live mode, so
+"wait for activation, then install" was backwards. Copy the way the live server runs the
+code too (separate worker process or inside the web server), not only its version.
+**Signal:** "did I give you a wrong key?" **Next time:** demo account first, then answer.
