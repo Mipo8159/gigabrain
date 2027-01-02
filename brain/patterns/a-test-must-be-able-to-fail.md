@@ -141,3 +141,8 @@ ten review findings were fixed, 19 new page checks passed on the first run. Six 
 one at a time in a copy: five were caught, one ("false alarms on small numbers") was not,
 because the test data held no product that could trigger it. Copies on different ports ran
 three at a time, so the whole proof took under two minutes.
+
+**Tests that teach need wrong answers run against them** (2027-01-01): a fill-in lab had 32 green
+tests, and 9 plausible wrong implementations passed all of them, one marking an incomplete order
+"ready". Before handing over exercises or a spec-by-test, write 5-10 wrong versions (wrong
+boundary, ignored field, first item only, empty output), run each, and add an assertion per survivor.

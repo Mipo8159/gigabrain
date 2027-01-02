@@ -76,6 +76,9 @@ creating a ticket which does not match reality" (Giga, 2026-10-22). Hits since:
   morning, and a tracker search near that date found the ticket. It also showed the old
   repos were never frozen in between (one got a merge two months later).
 Each correction cost a round and some trust; measuring was cheap every time.
+- 2027-01-02 (Claude's own working time): a handover said the build "took a few hours". The
+  transcript showed 19 minutes of work and one 23 h wait, with a cause nobody had looked up.
+  Durations and causes in a handover come from timestamps and logs too.
 
 **How to apply:**
 - Draft, then make a claims table: claim → how it's known (ran / read / cited / inferred).

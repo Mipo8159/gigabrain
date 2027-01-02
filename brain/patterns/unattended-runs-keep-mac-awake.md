@@ -32,8 +32,16 @@ nothing was scheduled to wake it, because a session only acts on an event.
 Before the last agents finish, queue the next round (a backlog file and a
 self-scheduled wake or cron check), or say the planned stop time in the plan.
 
+- **A guard that asks is a full stop when nobody is there** (2027-01-01): with the Mac awake,
+  a review agent's recursive delete in its own scratch folder hit the guard's "ask" and waited
+  23 h for a yes. The whole 24 h window held 19 minutes of work. So for a run while Giga is away:
+  tell every agent to avoid anything that asks (recursive deletes, pushes, installs) and to use a
+  new folder instead of clearing an old one; never route around the guard. Start a background
+  `sleep 1800` beside each agent as a wake-up, and if the agent is silent, stop it and relaunch.
+- Line up the next approved task too: one that finishes early leaves the rest of the window empty.
+
 **Signal:** "I'll be away / overnight / while I sleep" plus local agents or evals.
 **Next time:** for runs over 4 h or started outside Claude, put caffeinate in the
 plan; otherwise trust the hook.
 
-Related: [[kill-by-port-not-pkill-f]], [[fact-check-generated-knowledge]].
+Related: [[idle-tokens-go-to-real-work]], [[kill-by-port-not-pkill-f]], [[fact-check-generated-knowledge]].
