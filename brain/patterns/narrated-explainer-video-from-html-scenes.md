@@ -135,3 +135,13 @@ approved in one round.
 - New video, new pictures: compare file hashes with earlier videos, and use each picture once.
 - To make a likeness vivid, pair every step: same beat on both sides, one colour per side, name
   labels, split screens.
+
+**A research video covers what the research found, or says what it left out (2026-12-31).** A
+5:39 "how does my work connect to the rest" video explained the main chain. Giga's next question
+was "which of these directly block mine, and which depend on it?". The full answer held seven
+items the narration never named, plus its most useful line ("nothing blocks yours"). Giga then
+opened the video hoping it covered all of it. Technical checks (length, sound, overlaps) had passed.
+- Before rendering, compare the script with the list of items in the notes. Each one is spoken,
+  or goes on a "left out" list in the handover.
+- When the viewer owns some of the items, give them their own scene early: what blocks yours,
+  what yours unblocks, what is only related.
