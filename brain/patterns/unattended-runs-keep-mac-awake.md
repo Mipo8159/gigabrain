@@ -26,6 +26,12 @@ became the hook (8 `bin/kit selftest` cases plus a live `pmset -g assertions` ch
 - A background agent "running" for hours after a sleep is dead: check `ListAgents`,
   stop and relaunch; resume workflows by run id.
 
+**Awake is not busy (2027-01-02):** on a "work the whole day while I'm away"
+request, every agent finished at 23:30 and the session then sat idle for 16 h:
+nothing was scheduled to wake it, because a session only acts on an event.
+Before the last agents finish, queue the next round (a backlog file and a
+self-scheduled wake or cron check), or say the planned stop time in the plan.
+
 **Signal:** "I'll be away / overnight / while I sleep" plus local agents or evals.
 **Next time:** for runs over 4 h or started outside Claude, put caffeinate in the
 plan; otherwise trust the hook.

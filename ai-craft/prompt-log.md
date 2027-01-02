@@ -602,3 +602,8 @@ The goal is to *see* your own patterns change over the months.
 - Before: "need to know … 100% bulletproof sure … We are not allowed to [break] this up … proofs in numbers."
 - After: "Prove the new payment method on a copy that matches the live server. Done when: at least 500 random checkouts give exactly one order per paid one and none for the rest, the old bank's messages are unchanged, undo is rehearsed, and you list what cannot be proven without real money."
 - Why: "proofs in numbers" was the strongest phrase of the session: it led to the mass test and exposed that the copy ran the code differently from the live server. Naming the number and the unprovable part up front would have brought both before the first "ready".
+
+### 2027-01-02: A whole unattended day on a course
+- **Before:** "Keep updating it again and again, until you have something which is cutting edge … Done when you have made multiple adjustments to the course throughout this one day I am absent in." (rung 0–1: the done-line counts edits, not quality)
+- **After:** "Upgrade the AI course while I am away until 17:00 tomorrow. Done when an independent reviewer, judging as a staff engineer who hires, says they would recommend it, every lesson passes the checks, and no saved progress is lost (a test proves it). Report at 09:00 and at 16:00 with before/after numbers. Private, no commits, no purchases."
+- **Why:** "multiple adjustments" was met after the first hour. The real bar ("recommend to top engineers") was in the prompt but not in the done-line; the reviewer who finally applied it came late and named the missing module. Fixed report times would also have turned the idle night into a planned round.
